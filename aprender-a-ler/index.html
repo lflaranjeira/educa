@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Aprender a ler</title>
-<meta name="claude:search" content="Jogo para crianças do 1.º ano aprenderem a ler em português de Portugal. O adulto marca as letras que a criança já conhece e as palavras, frases e imagens usam só essas letras. A criança lê palavras e frases, ouve uma letra e escolhe-a, completa palavras com o ditongo que falta, junta sílabas, desenha letras com o dedo e lê pequenas histórias, ganhando autocolantes para a caderneta, escolhe a imagem certa e escreve a palavra de uma imagem, com estrelas, medalhas e voz. Ecrã amarelo e azul com letras grandes, ao estilo de um caderno de leitura ou jogo educativo.">
+<meta name="claude:search" content="Jogo para crianças do 1.º ano aprenderem a ler em português de Portugal. O adulto marca as letras que a criança já conhece e as palavras, frases e imagens usam só essas letras. A criança lê palavras e frases, ouve uma letra e escolhe-a, completa palavras com o ditongo que falta, junta sílabas, desenha com o dedo as letras manuscritas da escola, seguindo o início e o sentido de cada traço e lê pequenas histórias, ganhando autocolantes para a caderneta, escolhe a imagem certa e escreve a palavra de uma imagem, com estrelas, medalhas e voz. Ecrã amarelo e azul com letras grandes, ao estilo de um caderno de leitura ou jogo educativo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -357,6 +357,65 @@ const STORIES=[
 {t:'O gato Tareco',p:[['O Tareco é um gato.','🐱'],['Ele gosta de dormir ao sol.','☀️'],['Brinca com um novelo.','🧶'],['Miau! Miau!','😺']]},
 {t:'A horta do avô',p:[['O avô tem uma horta.','👴'],['Há couves, batatas e cenouras.','🥕'],['O Duarte apanha um tomate.','🍅'],['Hoje há sopa da horta!','🍲']]}];
 const STICKERS=['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🦉','🦋','🐝','🐞','🐢','🐙','🦀','🐠','🐬','🐳','🦄','🦒','🐘','🦓','🦔','🌈','🌻','🍓','🍉','🎈','🎁','🚀','⛵','🏰','👑'];
+const GL={
+a:['M62,56 C56,48 40,48 35,60 C30,74 42,84 52,77 C58,72 62,62 62,50 L62,74 C62,81 67,82 71,77'],
+b:['M28,62 C38,50 48,30 46,20 C44,12 36,14 36,24 L36,74 C36,82 44,82 50,74 C56,66 56,54 50,54 C45,54 46,62 52,62 C56,62 60,60 63,57'],
+c:['M56,58 C60,55 58,50 52,51 C42,52 35,62 38,72 C40,80 52,82 60,74'],
+d:['M60,56 C54,48 40,49 35,60 C31,74 42,83 52,77 C58,72 60,64 60,58 L60,15 L60,74 C60,81 65,82 70,77'],
+e:['M34,68 C46,66 56,60 54,54 C52,48 42,50 39,58 C35,70 42,82 52,80 C56,79 60,76 62,73'],
+f:['M28,62 C38,50 46,30 44,20 C42,12 34,14 34,24 L34,104 C34,111 41,110 41,102 C41,92 36,84 34,80 C40,76 48,72 56,70'],
+g:['M60,56 C54,48 40,49 35,60 C31,74 42,83 52,77 C58,72 60,64 60,52 L60,100 C60,112 46,112 46,104 C46,96 56,88 66,78'],
+h:['M26,62 C36,50 44,30 42,20 C40,12 32,14 32,24 L32,80 L32,66 C34,56 40,50 46,50 C52,50 54,56 54,62 L54,74 C54,81 59,82 64,77'],
+i:['M28,62 C32,58 36,53 38,50 L38,74 C38,81 43,82 48,77','M38,38 L38,38.5'],
+j:['M28,62 C32,58 36,53 38,50 L38,100 C38,112 25,112 26,104 C27,96 37,88 47,80','M38,38 L38,38.5'],
+k:['M26,62 C36,50 44,30 42,20 C40,12 32,14 32,24 L32,80 L32,66 C36,56 44,50 50,53 C55,56 52,64 42,66 C48,67 52,70 53,75 C54,81 59,82 64,77'],
+l:['M30,62 C40,50 48,30 46,20 C44,12 36,14 36,24 L36,74 C36,81 42,82 48,77'],
+m:['M20,56 C24,51 28,50 30,52 L30,80 L30,62 C32,54 36,50 40,50 C44,50 46,54 46,60 L46,80 L46,62 C48,54 52,50 56,50 C60,50 62,54 62,60 L62,74 C62,81 66,82 71,77'],
+n:['M22,56 C26,51 30,50 32,52 L32,80 L32,62 C34,54 38,50 42,50 C46,50 48,54 48,60 L48,74 C48,81 52,82 57,77'],
+o:['M50,51 C40,50 34,60 35,70 C36,78 42,82 48,81 C56,80 60,70 58,60 C57,54 54,51 50,51 C47,51 46,54 50,55 C54,56 58,55 62,53'],
+p:['M26,62 C30,58 34,52 36,48 L36,110 L36,64 C38,54 44,50 50,52 C56,54 56,72 48,78 C44,81 38,80 36,76'],
+q:['M60,56 C54,48 40,49 35,60 C31,74 42,83 52,77 C58,72 60,64 60,52 L60,110'],
+r:['M26,62 C30,56 32,52 34,50 L34,80 L34,60 C38,52 44,50 48,52 C50,54 50,58 54,56'],
+s:['M28,64 L40,48 C46,58 54,66 48,76 C44,82 34,80 33,75'],
+t:['M28,62 C32,56 36,46 38,28 L38,74 C38,81 43,82 48,77','M28,48 L50,48'],
+u:['M24,58 C28,54 30,52 32,50 L32,72 C32,80 38,82 44,80 C48,78 50,72 50,66 L50,50 L50,74 C50,81 55,82 60,77'],
+v:['M24,58 C28,54 30,52 32,50 C32,60 34,72 40,80 C46,72 50,62 50,52 C48,48 46,52 48,54 C51,56 55,54 60,52'],
+w:['M18,58 L24,50 C24,62 26,72 30,80 C34,72 38,62 38,52 C38,62 40,72 46,80 C52,72 56,62 56,52 C54,48 52,52 54,54 C57,56 61,54 66,52'],
+x:['M26,56 C32,48 42,52 42,64 C42,76 36,82 30,78','M56,56 C50,48 42,54 42,64 C42,76 48,82 56,76'],
+y:['M24,58 C28,54 30,52 32,50 L32,72 C32,80 38,82 44,80 C48,78 50,72 50,66 L50,50 L50,100 C50,112 38,112 38,104 C38,96 48,88 58,80'],
+z:['M28,54 C34,49 44,50 48,54 C46,62 38,68 32,72 C42,70 50,78 48,90 C46,104 34,108 32,100'],
+A:['M20,80 C28,70 38,40 48,18 C52,40 56,62 62,78 C64,82 68,82 72,78','M32,56 L56,56'],
+B:['M40,22 L40,80 C40,84 34,84 32,80','M28,28 C38,16 62,16 62,32 C62,44 46,48 44,48 C62,48 70,58 66,70 C62,82 48,82 40,78'],
+C:['M58,30 C60,24 56,18 50,20 C38,24 28,44 30,62 C32,78 48,84 60,76 C64,73 66,70 68,66'],
+D:['M42,24 L42,72 C42,80 34,82 30,78 C28,74 34,72 42,78 C52,84 70,76 72,52 C74,30 60,18 46,18 C36,18 30,24 34,28'],
+E:['M62,28 C58,18 42,18 40,28 C38,38 48,46 54,46 C42,46 32,52 32,64 C32,78 46,84 58,78 C62,76 66,72 68,68'],
+F:['M28,24 C38,18 48,26 62,20','M46,22 L46,74 C46,82 36,82 32,76','M36,50 L56,50'],
+G:['M54,30 C58,22 50,16 42,22 C32,30 30,52 40,58 C46,62 54,58 56,50 L56,100 C56,112 44,112 44,104 C44,96 56,88 66,80'],
+H:['M28,24 C34,18 42,22 40,30 L36,80','M66,20 L62,72 C62,82 70,82 74,76','M38,52 C46,48 54,56 62,50'],
+I:['M34,24 C42,18 54,18 56,24 L56,70 C56,82 42,84 38,74'],
+J:['M34,24 C42,18 54,18 56,24 L56,100 C56,112 44,112 44,104 C44,94 54,86 64,80'],
+K:['M28,24 C34,18 42,22 40,30 L36,80','M70,22 C60,26 50,40 42,52 C52,50 58,56 60,66 C62,78 66,82 72,76'],
+L:['M60,26 C58,18 46,18 46,28 C46,40 52,56 40,74 C34,82 26,80 30,74 C34,70 44,74 50,78 C56,82 64,80 70,74'],
+M:['M20,78 C26,70 30,40 30,20 C36,40 40,62 44,78 C48,60 54,36 58,20 C60,40 62,62 64,74 C66,82 70,82 74,78'],
+N:['M24,78 C30,68 34,40 34,20 C42,40 50,62 56,80 C58,60 60,40 64,20'],
+O:['M52,20 C36,20 28,44 30,62 C32,76 42,82 50,80 C62,78 68,56 64,38 C62,26 56,20 52,20 C46,20 46,28 52,28'],
+P:['M42,22 L42,80','M28,30 C38,16 66,16 66,34 C66,50 48,52 44,48'],
+Q:['M44,30 C38,20 50,16 56,22 C62,30 56,50 40,72 C34,80 30,80 32,76 C36,70 50,74 58,78 C64,82 70,80 74,76'],
+R:['M42,22 L42,80','M28,30 C38,16 66,16 66,34 C66,48 50,50 44,50 C56,52 60,62 62,72 C64,82 70,82 74,76'],
+S:['M60,26 C58,18 46,18 42,24 C38,32 46,38 52,44 C60,52 62,66 54,76 C46,84 34,80 34,72 C34,66 40,66 42,70'],
+T:['M26,26 C36,18 50,26 64,20','M46,22 L46,72 C46,82 36,84 32,76'],
+U:['M26,30 C28,22 36,22 36,30 L36,64 C36,78 44,82 50,80 C58,78 62,70 62,60 L62,22 L62,72 C62,82 68,82 72,76'],
+V:['M26,28 C28,20 36,22 38,30 L48,80 C52,60 56,38 64,20'],
+W:['M20,28 C22,20 28,22 30,30 L36,80 L44,40 L52,80 C56,60 60,38 66,20'],
+X:['M28,30 C32,18 42,22 46,40 C50,60 52,76 62,80 C68,82 72,76 70,72','M64,26 C56,40 44,60 32,74 C28,80 24,76 26,72'],
+Y:['M26,30 C28,22 36,22 36,30 L36,60 C36,72 44,74 50,70 C56,66 58,58 58,50 L58,20 L58,100 C58,112 46,112 46,104 C46,96 56,88 66,80'],
+Z:['M28,26 C34,18 46,24 60,20 L34,78 C44,74 54,82 66,76','M36,50 L56,50']};
+let GSVG=null;const GC={};
+function glyph(ch){if(GC[ch])return GC[ch];if(!GSVG){GSVG=document.createElementNS('http://www.w3.org/2000/svg','svg');GSVG.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');document.body.appendChild(GSVG)}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const s=(GL[ch]||[]).map(d=>{const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',d);GSVG.appendChild(el);const L=el.getTotalLength(),n=Math.max(2,Math.ceil(L/1.5)),pts=[];
+    for(let i=0;i<=n;i++){const q=el.getPointAtLength(L*i/n);pts.push([q.x,q.y]);x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)}return{d,pts}});
+  return GC[ch]={s,bb:{x:x0,y:y0,w:x1-x0,h:y1-y0}}}
+const glyphSvg=ch=>`<svg viewBox="10 8 70 108" width="64" height="98" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${(GL[ch]||[]).map(d=>`<path d="${d}"/>`).join('')}</g></svg>`;
 const REPKEY='aprender-a-ler-rep';
 let rep={};try{rep=JSON.parse(localStorage.getItem(REPKEY)||'{}')}catch(e){}
 const saveRep=()=>{try{localStorage.setItem(REPKEY,JSON.stringify(rep))}catch(e){}};
@@ -430,7 +489,7 @@ function renderHome(){
     ditongos:it=>{if(!it)return'…';const[w,d]=it,i=w.toLowerCase().indexOf(d);return`<div>${esc(w.slice(0,i))}<span class="gap" style="color:#fff">&nbsp;&nbsp;</span>${esc(w.slice(i+d.length))}</div>`},
     historias:s=>s?`<div><span class="em">${s.p[0][1]}</span><small>${esc(s.t)}</small></div>`:'…',
     silabas:s=>s?esc(s.split('-').join(' + ')):'…',
-    desenhar:k=>k?esc(k+k.toUpperCase()):'…',
+    desenhar:k=>k?`<div>${glyphSvg(k)}${glyphSvg(k.toUpperCase())}</div>`:'…',
     ouvir:()=>{const s=shuffle(pools().ouvir).slice(0,2);return`<div class="tiles">${s.map(x=>`<b>${esc(x)}</b>`).join('')}<b class="q">?</b></div>`}};
   $('modes').innerHTML=MODES.map(m=>{const n=P[m.id].length;return`<button class="mode" data-m="${m.id}" ${n?'':'disabled'}><div class="art">${art[m.id](pick(P[m.id]))}</div><div class="tx"><h2>${m.t}</h2><p>${n?m.d+' '+n+' '+(n===1?(m.u1||m.u.slice(0,-1)):m.u)+'.':'Precisa de mais letras.'}</p></div></button>`}).join('');
   $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>startMode(b.dataset.m));
@@ -525,35 +584,43 @@ function renderItem(){
       if(t.s===S[n]){const sl=$('slots').children[n];sl.textContent=t.s;sl.classList.add('ok');b.disabled=true;tick();n++;if(n===S.length){fin=true;win(w)}}
       else{b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');fail()}});
   }else if(m==='desenhar'){
-    const up=Math.random()<.5,ch=up?it.toUpperCase():it;let strokes=[],cur=null,tries=0,fin=false;
-    st.innerHTML=`<p class="case">${up?'Letra maiúscula':'Letra minúscula'}</p><div class="draw-w"><canvas id="cv"></canvas></div><p class="tip">Desenha por cima da letra cinzenta com o dedo.</p><div class="acts"><button class="b2" id="hear">Ouvir</button><button class="b2" id="clr">Limpar</button><button class="b1" id="chk">Já está!</button></div>`;
-    const cv=$('cv'),cx=cv.getContext('2d');let W=0,FS=0;
-    const glyph=(c,fill,stroke)=>{c.font=`400 ${FS}px 'Playwrite PT', cursive`;c.textAlign='center';c.textBaseline='alphabetic';const mt=c.measureText(ch),y=(W+mt.actualBoundingBoxAscent-mt.actualBoundingBoxDescent)/2;if(stroke){c.lineWidth=stroke;c.lineJoin='round';c.strokeText(ch,W/2,y)}if(fill)c.fillText(ch,W/2,y)};
-    const line=(c,lw)=>{c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';for(const s of strokes){c.beginPath();s.forEach((q,i)=>i?c.lineTo(q[0]*W,q[1]*W):c.moveTo(q[0]*W,q[1]*W));if(s.length===1)c.lineTo(s[0][0]*W+.1,s[0][1]*W);c.stroke()}};
-    let PW=0;const paint=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=Math.round(r.width);if(!W)return;if(W!==PW){PW=W;cv.width=W*d;cv.height=W*d;cx.setTransform(d,0,0,d,0,0)}FS=W*.55;
-      cx.clearRect(0,0,W,W);cx.strokeStyle='#e6dcb8';cx.lineWidth=2;for(const f of[.3,.5,.7]){cx.beginPath();cx.moveTo(10,W*f);cx.lineTo(W-10,W*f);cx.stroke()}
-      cx.fillStyle='#c9cbd6';glyph(cx,true);cx.strokeStyle='#2952c4';line(cx,W*.035)};
+    const up=Math.random()<.5,ch=up?it.toUpperCase():it,G=glyph(ch);let strokes=[],cur=null,tries=0,fin=false,demo=0;
+    st.innerHTML=`<p class="case">${up?'Letra maiúscula':'Letra minúscula'}${G.s.length>1?' · '+G.s.length+' traços':''}</p><div class="draw-w"><canvas id="cv"></canvas></div><p class="tip">Começa na bolinha verde e segue a seta.</p><div class="acts"><button class="b2" id="show">Ver como se faz</button><button class="b2" id="hear">Ouvir</button><button class="b2" id="clr">Limpar</button><button class="b1" id="chk">Já está!</button></div>`;
+    const cv=$('cv'),cx=cv.getContext('2d');let W=0,PW=0;
+    const map=S=>{const k=S/112;return{k,ox:S/2-(G.bb.x+G.bb.w/2)*k,oy:-8*k}};
+    const model=(c,S,lw,col)=>{const{k,ox,oy}=map(S);c.save();c.translate(ox,oy);c.scale(k,k);c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';for(const s of G.s)c.stroke(new Path2D(s.d));c.restore()};
+    const line=(c,S,lw)=>{c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';for(const s of strokes){c.beginPath();s.forEach((q,i)=>i?c.lineTo(q[0]*S,q[1]*S):c.moveTo(q[0]*S,q[1]*S));if(s.length===1)c.lineTo(s[0][0]*S+.1,s[0][1]*S);c.stroke()}};
+    const marks=()=>{const{k,ox,oy}=map(W),P=([x,y])=>[ox+x*k,oy+y*k];
+      G.s.forEach((s,i)=>{const p=s.pts,a=P(p[0]),j=Math.min(p.length-1,14),b=P(p[j]),c2=P(p[Math.max(0,j-3)]);
+        if(p.length>4){const ang=Math.atan2(b[1]-c2[1],b[0]-c2[0]),L=k*4;cx.strokeStyle='#ff5a6e';cx.lineWidth=k*1.6;cx.lineCap='round';cx.beginPath();cx.moveTo(b[0]-L*Math.cos(ang-.5),b[1]-L*Math.sin(ang-.5));cx.lineTo(b[0],b[1]);cx.lineTo(b[0]-L*Math.cos(ang+.5),b[1]-L*Math.sin(ang+.5));cx.stroke()}
+        cx.fillStyle='#16a865';cx.beginPath();cx.arc(a[0],a[1],k*3.6,0,7);cx.fill();
+        if(G.s.length>1){cx.fillStyle='#fff';cx.font=`700 ${k*4.6}px Fredoka,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(i+1,a[0],a[1]+k*.3)}})};
+    const paint=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=Math.round(r.width);if(!W)return;if(W!==PW){PW=W;cv.width=W*d;cv.height=W*d;cx.setTransform(d,0,0,d,0,0)}
+      const{k,oy}=map(W);cx.clearRect(0,0,W,W);cx.lineWidth=2;for(const[y,c]of[[18,'#f1ead0'],[50,'#e6dcb8'],[80,'#c9b977']]){cx.strokeStyle=c;cx.beginPath();cx.moveTo(10,oy+y*k);cx.lineTo(W-10,oy+y*k);cx.stroke()}
+      model(cx,W,7,'#d3d5de');if(!strokes.length)marks();cx.strokeStyle='#2952c4';line(cx,W,W*.035)};
     const ptr=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
-    cv.onpointerdown=e=>{if(fin)return;cv.setPointerCapture(e.pointerId);cur=[ptr(e)];strokes.push(cur);paint()};
+    cv.onpointerdown=e=>{if(fin)return;demo++;cv.setPointerCapture(e.pointerId);cur=[ptr(e)];strokes.push(cur);paint()};
     cv.onpointermove=e=>{if(!cur)return;cur.push(ptr(e));paint()};
     cv.onpointerup=cv.onpointercancel=()=>{cur=null};
-    const score=()=>{const S=200,mk=()=>{const c=document.createElement('canvas');c.width=c.height=S;return c.getContext('2d')},sc=S/W;
-      const save=[W,FS];W=S;FS=S*.55;
-      const gm=mk();gm.fillStyle='#000';glyph(gm,true);
-      const gz=mk();gz.fillStyle='#000';gz.strokeStyle='#000';glyph(gz,true,S*.09);
-      const uz=mk();uz.strokeStyle='#000';line(uz,S*.12);
-      const ui=mk();ui.strokeStyle='#000';line(ui,S*.035);
-      [W,FS]=save;
-      const A=c=>c.getImageData(0,0,S,S).data;const a=A(gm),b=A(gz),c=A(uz),d=A(ui);let gN=0,gC=0,uN=0,uIn=0;
-      for(let i=3;i<a.length;i+=8){if(a[i]>128){gN++;if(c[i]>128)gC++}if(d[i]>128){uN++;if(b[i]>128)uIn++}}
-      return{cov:gN?gC/gN:0,prec:uN?uIn/uN:0,ink:uN}};
-    document.fonts.load(`400 40px 'Playwrite PT'`).then(paint,paint);
-    const ro=new ResizeObserver(paint);ro.observe(cv);
+    const score=()=>{const S=200,mk=()=>{const c=document.createElement('canvas');c.width=c.height=S;return c.getContext('2d')};
+      const gz=mk();model(gz,S,22,'#000');
+      const uz=mk();uz.strokeStyle='#000';line(uz,S,S*.09);
+      const ui=mk();ui.strokeStyle='#000';line(ui,S,S*.035);
+      const A=c=>c.getImageData(0,0,S,S).data,b=A(gz),c=A(uz),dd=A(ui),{k,ox,oy}=map(S);
+      let n=0,hit=0,uN=0,uIn=0;const per=G.s.map(s=>{let h=0;for(const[x,y]of s.pts){const px=Math.round(ox+x*k),py=Math.round(oy+y*k);n++;if(px>=0&&py>=0&&px<S&&py<S&&c[(py*S+px)*4+3]>128){hit++;h++}}return h/s.pts.length});
+      for(let i=3;i<dd.length;i+=8)if(dd[i]>128){uN++;if(b[i]>128)uIn++}
+      return{cov:n?hit/n:0,min:Math.min(...per),prec:uN?uIn/uN:0,ink:uN}};
+    const play=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches){paint();return}const my=++demo,all=G.s.map(s=>s.pts),tot=all.reduce((a,p)=>a+p.length,0),t0=performance.now(),dur=900*G.s.length+tot*6;
+      const step=now=>{if(my!==demo||!cv.isConnected)return;paint();const{k,ox,oy}=map(W);let left=Math.min(1,(now-t0)/dur)*tot;cx.strokeStyle='#16a865';cx.lineWidth=k*5;cx.lineCap='round';cx.lineJoin='round';
+        for(const p of all){if(left<=0)break;const n=Math.min(p.length,Math.ceil(left));cx.beginPath();for(let i=0;i<n;i++){const X=ox+p[i][0]*k,Y=oy+p[i][1]*k;i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.stroke();left-=p.length}
+        if(now-t0<dur+400)requestAnimationFrame(step);else paint()};requestAnimationFrame(step)};
+    paint();const ro=new ResizeObserver(paint);ro.observe(cv);
+    $('show').onclick=()=>{strokes=[];play()};
     $('hear').onclick=()=>sayS(it);
     $('clr').onclick=()=>{strokes=[];paint()};
     $('chk').onclick=()=>{if(fin)return;const s=score();
-      if(s.ink>20&&s.cov>=.5&&s.prec>=.6){fin=true;cv.style.cursor='default';win('')}
-      else{tries++;fail();flash(s.cov<.5?'Falta desenhar uma parte.':'Tenta ficar em cima da letra.',false);if(tries>=3&&!$('skip')){const b=document.createElement('button');b.className='b2';b.id='skip';b.textContent='Seguinte';b.onclick=()=>next();st.querySelector('.acts').appendChild(b)}}};
+      if(s.ink>20&&s.cov>=.8&&s.min>=.65&&s.prec>=.6){fin=true;cv.style.cursor='default';win('')}
+      else{tries++;fail();flash(s.cov<.8||s.min<.65?'Falta desenhar uma parte.':'Tenta ficar em cima da letra.',false);if(tries===2)play();if(tries>=3&&!$('skip')){const b=document.createElement('button');b.className='b2';b.id='skip';b.textContent='Seguinte';b.onclick=()=>next();st.querySelector('.acts').appendChild(b)}}};
     sayS(it);
   }else{
     const[w,pic]=it,T=[...lettersOf(w)];
