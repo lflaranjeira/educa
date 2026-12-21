@@ -231,6 +231,14 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue)}
       <label class="opt2">Voz <select id="voiceSel"></select></label>
       <label class="opt2">Velocidade <input type="range" id="rate" min="0.6" max="1.1" step="0.05" value="0.85"></label>
       <p class="note" id="voiceNote"></p>
+      <details class="note"><summary>Como ter uma voz melhor</summary>
+      <p>A voz vem do próprio aparelho. As vozes «Melhorada» e «Premium» soam bem mais naturais e a app escolhe-as sozinha quando estão instaladas.</p>
+      <p><b>iPad / iPhone:</b> Definições › Acessibilidade › Conteúdo falado › Vozes › Português (Portugal). Toque em Joana ou Catarina e descarregue a versão «Melhorada» ou «Premium». Depois feche e volte a abrir a app.</p>
+      <p><b>Mac:</b> Definições do Sistema › Acessibilidade › Conteúdo falado › Voz do sistema › Gerir vozes › Português (Portugal), e escolha Joana ou Catarina «Melhorada» ou «Premium».</p>
+      </details>
+      <h2 style="margin-top:22px">Ecrã</h2>
+      <label class="opt2"><input type="checkbox" id="keepOn" checked> Não deixar o ecrã apagar-se enquanto a app está aberta</label>
+      <p class="note" id="keepNote"></p>
       <h2 style="margin-top:26px">Sons das letras</h2>
       <label class="opt2">No jogo «Ouvir e escolher», dizer as letras pelo <select id="lmode"><option value="som">som (pe, te, le…)</option><option value="nome">nome (pê, tê, éle…)</option></select></label>
       <p class="note">No modo «som» as consoantes soam com o «e» mudo, como na escola (pe, te, le, me…), com uma voz portuguesa sintetizada que vem dentro da app. Se preferir a sua própria voz, grave o som no telemóvel ou no computador e carregue o ficheiro na letra certa. As gravações têm prioridade sobre a voz e ficam guardadas só neste navegador.</p>
@@ -292,7 +300,47 @@ const STORIES=[
 {t:'A lua e o sol',p:[['O sol brilha de dia.','☀️'],['A lua brilha de noite.','🌙'],['As estrelas também brilham.','⭐'],['Boa noite!','😴']]},
 {t:'O cão Bobi',p:[['O Bobi é um cão.','🐶'],['O Bobi gosta de bola.','⚽'],['A bola caiu no lago.','🌊'],['O Bobi nada e apanha a bola.','🎉']]},
 {t:'O macaco',p:[['O macaco sobe à árvore.','🐒'],['Lá em cima há bananas.','🍌'],['O macaco come uma banana.','😋'],['Que delícia!','🌳']]},
-{t:'A abelha Mel',p:[['A Mel é uma abelha.','🐝'],['A Mel voa de flor em flor.','🌸'],['Ela faz mel.','🍯'],['O mel é doce.','😋']]}];
+{t:'A abelha Mel',p:[['A Mel é uma abelha.','🐝'],['A Mel voa de flor em flor.','🌸'],['Ela faz mel.','🍯'],['O mel é doce.','😋']]},
+{t:'A foca e a vaca',p:[['A foca vê a vaca.','🦭'],['A vaca come.','🐮'],['A foca come e nada.','🌊'],['Muu! Muu!','🐄']]},
+{t:'O lanche',p:[['A mamã toma café.','☕'],['O papá come pão.','🍞'],['O Tomé come pudim.','🍮'],['Delícia!','😋']]},
+{t:'A cama do Nuno',p:[['O Nuno tem uma cama.','🛏️'],['A cama é mole.','😴'],['O Nuno dá um pulo na cama.','🤸'],['Pum! Caiu!','😮']]},
+{t:'O rato Rui',p:[['O Rui é um rato.','🐭'],['O rato come a sopa.','🍲'],['A sopa está morna.','🥄'],['O rato Rui adora sopa!','😋']]},
+{t:'A rosa da Sara',p:[['A Sara tem uma rosa.','🌹'],['A rosa é linda.','✨'],['A Sara dá a rosa à mãe.','👩'],['A mãe ama a Sara.','❤️']]},
+{t:'O sapato do Simão',p:[['O Simão tem um sapato.','👞'],['O sapato é novo.','✨'],['O Simão anda, anda.','🚶'],['Ai, o sapato aperta!','😣']]},
+{t:'O apito',p:[['O tio Tó tem um apito.','📯'],['O apito é do Tomé.','👦'],['Pi, pi! Apita o apito.','🎶'],['A mamã ama o Tomé.','❤️']]},
+{t:'O tapete da Mimi',p:[['A tia tem um tapete.','🧶'],['O tapete é da Mimi.','👧'],['A Mimi pula, pula!','🤸'],['O tapete é mole.','😴']]},
+{t:'A lupa do papá',p:[['O papá tem uma lupa.','🔍'],['A lupa é do papá.','👨'],['O Tomé pede a lupa.','👦'],['O pato e a lupa! Ui!','🦆']]},
+{t:'O Dudu e o dado',p:[['O Dudu tem um dado.','🎲'],['O dado é do Dudu.','👦'],['O Dudu dá o dado à Lia.','👧'],['A Lia ama o dado do Dudu.','❤️']]},
+{t:'A mota do pai',p:[['O pai tem uma mota.','🏍️'],['A mota é alta.','⬆️'],['O Tomé ama a mota do pai.','👦'],['Pum! Pum! Pum!','💨']]},
+{t:'A tulipa da Ema',p:[['A Ema tem uma tulipa.','🌷'],['A tulipa é da mamã.','👩'],['A mamã ama a tulipa.','❤️'],['A Ema ama a mamã.','🤗']]},
+{t:'O tomate da tia',p:[['O tomate é do papá.','🍅'],['O papá dá o tomate à tia.','👨'],['O tomate é da tia Dalila.','👵'],['A tia Dalila ama o tomate.','😋']]},
+{t:'O pato e a lua',p:[['Olá, lua!','🌙'],['O pato Tomé pia à lua.','🦆'],['A lua é alta.','🌕'],['Pio, pio, lua!','💤']]},
+{t:'O pudim do Tó',p:[['O Tó tem um pudim.','🍮'],['O pudim é mole.','😋'],['O Tó dá o pudim à Lili.','👧'],['A Lili lambe a tampa. Ui!','😄']]},
+{t:'A uva',p:[['A Nina tem uma uva.','🍇'],['A uva é da avó.','👵'],['A avó dá a uva ao Nuno.','👦'],['O Nuno ama uva!','😋']]},
+{t:'O ovo',p:[['A ave tem um ovo.','🐦'],['O ovo é novo.','🥚'],['Do ovo vem um pinto.','🐣'],['Piu, piu! Olá, pinto!','💛']]},
+{t:'A nuvem',p:[['A nuvem é alta.','☁️'],['A nuvem tem neve.','❄️'],['A neve vem da nuvem.','🌨️'],['O Nuno ama a neve.','⛄']]},
+{t:'O polvo Leo',p:[['O Leo é um polvo.','🐙'],['O polvo nada, nada.','🌊'],['O polvo tem tinta.','🖤'],['A tinta é do polvo Leo!','😮']]},
+{t:'A vela da avó',p:[['A avó tem uma vela.','🕯️'],['A vela é linda.','✨'],['O Nuno vê a vela.','👦'],['A avó ama o Nuno.','❤️']]},
+{t:'O coelho Tomás',p:[['O Tomás é um coelho.','🐰'],['O coelho gosta de cenouras.','🥕'],['Ele salta pelo jardim.','🌳'],['Depois dorme na toca.','😴']]},
+{t:'A joaninha',p:[['A joaninha é vermelha.','🐞'],['Tem pintas pretas.','⚫'],['Ela voa até à flor.','🌼'],['Que bonita!','😍']]},
+{t:'O dia de chuva',p:[['Hoje está a chover.','🌧️'],['A Rita tem botas e chapéu.','👢'],['Ela salta nas poças.','💦'],['Chape! Que divertido!','😄']]},
+{t:'O piquenique',p:[['A família vai ao parque.','🌳'],['Levam sumo e sandes.','🥪'],['O Rui joga à bola.','⚽'],['Que dia feliz!','☀️']]},
+{t:'A tartaruga Lili',p:[['A Lili é uma tartaruga.','🐢'],['Ela anda devagar.','🐾'],['O coelho corre muito.','🐰'],['Mas a Lili chega primeiro!','🏁']]},
+{t:'O pinguim',p:[['O pinguim vive no gelo.','🐧'],['Ele não voa, mas nada bem.','🌊'],['Come peixe ao jantar.','🐟'],['Brrr, que frio!','❄️']]},
+{t:'A escola',p:[['Hoje é dia de escola.','🏫'],['A Sofia leva a mochila.','🎒'],['A professora lê uma história.','📖'],['A Sofia gosta muito de ler!','😊']]},
+{t:'O aniversário',p:[['Hoje é o dia do Rui.','🎉'],['Ele faz seis anos.','6️⃣'],['Há bolo e balões.','🎈'],['Parabéns, Rui!','🎂']]},
+{t:'O peixinho do Zé',p:[['O Zé tem um peixinho.','🐠'],['O peixe nada no aquário.','💧'],['O Zé dá-lhe comida.','🥄'],['O peixe faz bolhas.','🫧']]},
+{t:'O jardim da avó',p:[['A avó tem um jardim.','🌻'],['Há rosas e tulipas.','🌹'],['A Joana rega as flores.','💧'],['As flores ficam felizes.','🌸']]},
+{t:'O comboio',p:[['O comboio vai partir.','🚂'],['Pouca terra, pouca terra!','🛤️'],['O Pedro olha pela janela.','🪟'],['Vê vacas e ovelhas.','🐄']]},
+{t:'A girafa',p:[['A girafa tem o pescoço comprido.','🦒'],['Ela come folhas das árvores.','🌳'],['Vê tudo lá de cima.','👀'],['Olá, girafa!','👋']]},
+{t:'O sapo saltitão',p:[['O sapo vive no lago.','🐸'],['Ele salta de folha em folha.','🍃'],['Apanha uma mosca.','🪰'],['Croac, croac!','💚']]},
+{t:'A noite',p:[['O sol foi dormir.','🌇'],['A lua acorda.','🌙'],['A coruja diz: uh, uh!','🦉'],['Boa noite, até amanhã!','😴']]},
+{t:'O dragão simpático',p:[['Era uma vez um dragão.','🐉'],['O dragão não era mau.','😊'],['Ele fazia pipocas com o fogo.','🍿'],['Todos queriam ser amigos dele.','🤝']]},
+{t:'A praia',p:[['No verão vamos à praia.','🏖️'],['O mar é azul.','🌊'],['O Tiago faz um castelo de areia.','🏰'],['A onda leva o castelo!','😮']]},
+{t:'O urso dorminhoco',p:[['O urso tem sono.','🐻'],['No inverno dorme muito.','❄️'],['Na primavera acorda.','🌸'],['Que fome! Quero mel!','🍯']]},
+{t:'A bicicleta da Inês',p:[['A Inês tem uma bicicleta nova.','🚲'],['O pai ajuda a Inês.','👨'],['Ela cai, mas levanta-se.','💪'],['Agora já anda sozinha!','🎉']]},
+{t:'O gato Tareco',p:[['O Tareco é um gato.','🐱'],['Ele gosta de dormir ao sol.','☀️'],['Brinca com um novelo.','🧶'],['Miau! Miau!','😺']]},
+{t:'A horta do avô',p:[['O avô tem uma horta.','👴'],['Há couves, batatas e cenouras.','🥕'],['O Duarte apanha um tomate.','🍅'],['Hoje há sopa da horta!','🍲']]}];
 const STICKERS=['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🦉','🦋','🐝','🐞','🐢','🐙','🦀','🐠','🐬','🐳','🦄','🦒','🐘','🦓','🦔','🌈','🌻','🍓','🍉','🎈','🎁','🚀','⛵','🏰','👑'];
 const REPKEY='aprender-a-ler-rep';
 let rep={};try{rep=JSON.parse(localStorage.getItem(REPKEY)||'{}')}catch(e){}
@@ -314,10 +362,14 @@ const byAlpha=(a,b)=>ALPHA.indexOf(a)-ALPHA.indexOf(b);
 const STAR=(c='')=>`<svg class="${c}" viewBox="0 0 24 24"><path fill="#ffd84d" stroke="#e0a800" stroke-width="1.2" stroke-linejoin="round" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z"/></svg>`;
 const MEDAL=`<svg class="medal" viewBox="0 0 40 40"><path d="M12 2h7l-3 14h-7z" fill="#2952c4"/><path d="M21 2h7l3 14h-7z" fill="#ff5a6e"/><circle cx="20" cy="26" r="12" fill="#f2b705" stroke="#c98f00" stroke-width="2"/><circle cx="20" cy="26" r="7" fill="none" stroke="#fff3b0" stroke-width="2"/></svg>`;
 
+let keepOn=true,wl=null;
+async function wake(){if(!keepOn||wl||!('wakeLock' in navigator)||document.visibilityState!=='visible')return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){wl=null}}
+addEventListener('pointerdown',wake,true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 let known=new Set(['a','e','i','o','u','p','t','l','d','m']),stars=0,rate=.85,voiceOn=true,voiceName='',R=null,keyH=null,voice=null;
 const ok=w=>[...lettersOf(w)].every(c=>known.has(c));
 function pools(){return{palavras:ALLW.filter(ok),frases:FRASES.filter(ok),escolher:PICS.filter(p=>ok(p[0])),escrever:PICS.filter(p=>ok(p[0])&&lettersOf(p[0]).length<=8),ouvir:ALPHA.filter(k=>known.has(k)),desenhar:ALPHA.filter(k=>known.has(k)),silabas:SIL.filter(ok),historias:STORIES.filter(s=>ok(s.t)&&s.p.every(x=>ok(x[0]))),ditongos:Object.entries(DW).flatMap(([d,ws])=>ws.filter(ok).map(w=>[w,d]))}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({known:[...known],stars,rate,voiceOn,voiceName,lmode}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({known:[...known],stars,rate,voiceOn,voiceName,lmode,keepOn}))}catch(e){}}
 
 /* som e voz */
 let ac=null;
@@ -327,11 +379,13 @@ const buzz=()=>tone([[230,.2,'triangle'],[175,.32,'triangle']]);
 const tick=()=>tone([[560,.06]]);
 const hasTTS='speechSynthesis' in window;
 let vTries=0;
+const vScore=v=>(isPT(v)?100:0)+(/premium/i.test(v.name+v.voiceURI)?40:0)+(/enhanced|melhorad|neural|natural/i.test(v.name+v.voiceURI)?30:0)+(/joana|catarina/i.test(v.name)?5:0)+(v.localService===false?-2:0);
 const isPT=v=>/^pt[-_]PT/i.test(v.lang),isPt=v=>/^pt/i.test(v.lang);
 function pickVoice(){if(!hasTTS)return;const vs=speechSynthesis.getVoices();
   if(!vs.length){if(vTries++<20)setTimeout(pickVoice,250);else voiceNote();return}
-  voice=vs.find(v=>v.name===voiceName)||vs.find(v=>isPT(v)&&/joana|catarina|helia|duarte|fernanda/i.test(v.name))||vs.find(isPT)||vs.find(isPt)||null;
-  const sel=$('voiceSel');if(sel){const pts=vs.filter(isPt).sort((a,b)=>isPT(b)-isPT(a));sel.innerHTML=(pts.length?pts:[]).map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">Nenhuma voz portuguesa</option>';if(voice)sel.value=voice.name}
+  const pts=vs.filter(isPt).sort((a,b)=>vScore(b)-vScore(a));
+  voice=vs.find(v=>v.name===voiceName)||pts[0]||null;
+  const sel=$('voiceSel');if(sel){sel.innerHTML=(pts.length?pts:[]).map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">Nenhuma voz portuguesa</option>';if(voice)sel.value=voice.name}
   voiceNote()}
 function say(t,d=0){if(!hasTTS||!voiceOn)return;if(!voice)pickVoice();const go=()=>{try{if(!voice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-PT';if(voice)u.voice=voice;u.rate=rate;speechSynthesis.speak(u)}catch(e){}};d?setTimeout(go,d):go()}
 function voiceNote(){const n=$('voiceNote'),w=$('warn');let t='',bad=false;
@@ -376,13 +430,13 @@ function openAdult(){renderAdult();show('adult')}
 function renderAdult(){
   $('grid').innerHTML=ALPHA.map(k=>`<button class="lt" data-k="${k}" aria-pressed="${known.has(k)}">${k}</button>`).join('');
   $('grid').querySelectorAll('.lt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;known.has(k)?known.delete(k):known.add(k);b.setAttribute('aria-pressed',known.has(k));save();adultInfo()});
-  renderRev();$('voiceOn').checked=voiceOn;$('lmode').value=lmode;renderSounds();$('rate').value=rate;adultInfo();voiceNote()}
+  renderRev();$('voiceOn').checked=voiceOn;$('keepOn').checked=keepOn;$('keepNote').textContent='wakeLock' in navigator?'Quando a opção está ligada, o ecrã fica aceso enquanto a app está aberta.':'Este navegador não deixa a app manter o ecrã ligado. No iPad, atualize o iPadOS ou altere o tempo em Definições › Ecrã e brilho › Bloqueio automático.';$('lmode').value=lmode;renderSounds();$('rate').value=rate;adultInfo();voiceNote()}
 function adultInfo(){
   const nx=ORDER.find(k=>!known.has(k));
   $('pNext').textContent=nx?'Juntar a próxima letra: '+nx:'Já tem todas as letras';$('pNext').disabled=!nx;
   $('nextNote').textContent='A próxima letra segue uma ordem habitual no 1.º ano: vogais, p, t, l, d, m, v, n, f, c, r, s, g, j, b, ç, z, h, q, x.';
   const P=pools();
-  $('counts').innerHTML=[['palavras para ler',P.palavras.length],['frases',P.frases.length],['palavras com imagem',P.escolher.length]].map(([l,n])=>`<div><b>${n}</b>${l}</div>`).join('');
+  $('counts').innerHTML=[['palavras para ler',P.palavras.length],['frases',P.frases.length],['palavras com imagem',P.escolher.length],['histórias',P.historias.length]].map(([l,n])=>`<div><b>${n}</b>${l}</div>`).join('');
   $('grid').querySelectorAll('.lt').forEach(b=>b.setAttribute('aria-pressed',known.has(b.dataset.k)))}
 
 /* jogo */
@@ -514,6 +568,7 @@ $('pVog').onclick=()=>{known=new Set(['a','e','i','o','u']);save();adultInfo()};
 $('pAll').onclick=()=>{known=new Set(ALPHA);save();adultInfo()};
 $('pNone').onclick=()=>{known=new Set();save();adultInfo()};
 $('voiceOn').onchange=e=>{voiceOn=e.target.checked;save()};
+$('keepOn').onchange=e=>{keepOn=e.target.checked;save();if(keepOn)wake();else{wl?.release?.().catch?.(()=>{});wl=null}};
 $('voiceSel').onchange=e=>{voiceName=e.target.value;pickVoice();save();say('Olá! Vamos aprender a ler.')};
 $('lmode').onchange=e=>{lmode=e.target.value;save();sayS('p')};
 $('snd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)sayS(b.dataset.p);else if(b.dataset.x)recSave(b.dataset.x,null)});
@@ -532,9 +587,10 @@ function start(d){
   if(src.voiceOn===false)voiceOn=false;
   if(typeof src.voiceName==='string')voiceName=src.voiceName;
   if(src.lmode==='nome')lmode='nome';
+  if(src.keepOn===false)keepOn=false;
   renderHome();show('home');pickVoice();recLoad();
 }
-window.claude?.hot?.snapshot?.(()=>({known:[...known],stars,rate,voiceOn,voiceName,lmode}));
+window.claude?.hot?.snapshot?.(()=>({known:[...known],stars,rate,voiceOn,voiceName,lmode,keepOn}));
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
