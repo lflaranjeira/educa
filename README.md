@@ -1,16 +1,114 @@
 # Educa
 
-Apps web para ajudar as crianças a aprender. Cada app fica numa pasta própria e é servida pelo GitHub Pages em `https://lflaranjeira.github.io/educa/`.
+Apps web, simples e gratuitas, para ajudar as crianças a aprender em português de Portugal. Funcionam no browser, instalam-se no tablet como uma app normal e continuam a funcionar sem internet.
 
-| App | Pasta | Endereço |
+**Abrir:** https://lflaranjeira.github.io/educa/
+
+| App | Para quê | Endereço |
 |---|---|---|
-| Aprender a ler | `aprender-a-ler/` | https://lflaranjeira.github.io/educa/aprender-a-ler/ |
+| Aprender a ler | Primeiras leituras: letras, sílabas, palavras, frases e histórias | https://lflaranjeira.github.io/educa/aprender-a-ler/ |
 
-## Ativar o GitHub Pages (só da primeira vez)
+## Aprender a ler
+
+Uma app para uma criança que está a começar a ler, com um adulto por perto. Usa só as letras que a criança já conhece: o adulto marca essas letras e todas as palavras, frases, histórias e imagens passam a usar apenas essas. Quando a criança aprende uma letra nova, junta-se essa letra e aparecem conteúdos novos.
+
+### Jogos
+
+| Jogo | O que a criança faz |
+|---|---|
+| Ler palavras | Lê a palavra em voz alta. |
+| Ler frases | Lê pequenas frases. |
+| Histórias | Lê pequenas histórias, página a página (52 histórias). |
+| Sílabas | Junta as sílabas e forma a palavra. |
+| Ler e escolher | Lê a palavra e toca na imagem certa. |
+| Escrever | Vê a imagem e escreve a palavra. |
+| Desenhar letras | Desenha a letra com o dedo. |
+| Ouvir a letra | Ouve um som e toca na letra certa. |
+| Ditongos | Ouve a palavra e escolhe o ditongo que falta (ai, ei, ão, õe…). |
+
+Cada ronda tem 5 desafios. As respostas certas dão estrelas, e cada 5 estrelas dão um autocolante novo para a **caderneta**.
+
+### Repetição inteligente
+
+A app volta mais vezes ao que a criança errou ou só conseguiu depois de ouvir. Os conteúdos que ainda estão a ser treinados aparecem na área do adulto, em «A rever».
+
+### Área do adulto
+
+Fica no botão **Adulto**, no ecrã inicial. Aí pode:
+
+- escolher as letras que a criança já conhece (ou usar os atalhos «Juntar a próxima letra», «Só as vogais», «Todas», «Nenhuma»);
+- ver e limpar a lista de conteúdos «A rever»;
+- ligar ou desligar a voz, escolher a voz e a velocidade;
+- escolher se as letras se dizem pelo **som** (pe, te, le…, como na escola) ou pelo **nome** (pê, tê, éle…);
+- usar a sua própria voz no som de cada letra: grava o som no telemóvel ou no computador e carrega o ficheiro na letra certa;
+- impedir que o ecrã se apague enquanto a app está aberta;
+- pôr as estrelas a zero.
+
+### Voz
+
+A app lê em voz alta com a voz do próprio aparelho. As vozes portuguesas «Melhorada» ou «Premium» soam muito mais naturais, e a app escolhe-as sozinha quando estão instaladas:
+
+- **iPad / iPhone:** Definições › Acessibilidade › Conteúdo falado › Vozes › Português (Portugal) › Joana ou Catarina › descarregar a versão «Melhorada» ou «Premium».
+- **Mac:** Definições do Sistema › Acessibilidade › Conteúdo falado › Voz do sistema › Gerir vozes › Português (Portugal).
+
+Depois de instalar a voz, feche e volte a abrir a app.
+
+Os sons das consoantes (pe, te, le…) vêm gravados dentro da app. As gravações feitas pelo adulto têm prioridade sobre esses sons.
+
+### Privacidade
+
+Não há contas, publicidade nem recolha de dados. O progresso, as definições e as gravações ficam guardados só no browser do aparelho (`localStorage` e IndexedDB) e nunca saem dele. Limpar os dados do site no browser apaga tudo.
+
+## Instalar num tablet ou telemóvel
+
+- **iPad / iPhone:** abrir o endereço da app no Safari e tocar em Partilhar › «Adicionar ao ecrã principal».
+- **Android:** abrir o endereço no Chrome e tocar em ⋮ › «Instalar app» (ou «Adicionar ao ecrã principal»).
+
+A app abre em ecrã inteiro e, depois da primeira visita, funciona sem internet.
+
+## Para quem desenvolve
+
+O projeto é HTML, CSS e JavaScript simples: sem dependências, sem frameworks e sem passo de build. Cada app vive numa pasta própria e é servida tal como está pelo GitHub Pages.
+
+```
+.
+├── index.html            Página inicial do Educa, com a lista de apps
+├── .nojekyll             Diz ao GitHub Pages para servir os ficheiros sem processar
+└── aprender-a-ler/
+    ├── index.html        A app inteira (HTML, CSS, JS, conteúdos e sons)
+    ├── sw.js             Service worker: guarda a app para funcionar sem internet
+    ├── manifest.webmanifest
+    ├── icon-192.png, icon-512.png, apple-touch-icon.png
+    └── fonts/            Andika, Fredoka e Playwrite PT (woff2)
+```
+
+### Correr localmente
+
+O service worker só funciona através de um servidor (não a partir de `file://`). Na raiz do repositório:
+
+```sh
+python3 -m http.server 8000
+```
+
+e abrir http://localhost:8000/.
+
+### Publicar uma alteração
+
+1. Alterar os ficheiros da app.
+2. Aumentar a `VERSION` no `sw.js` dessa app (por exemplo, `ler-v3` passa a `ler-v4`). Sem isto, os aparelhos onde a app está instalada podem continuar a mostrar a versão antiga.
+3. Se juntou um ficheiro novo à app, acrescentá-lo também à lista `FILES` do `sw.js`.
+4. Fazer push para o `main`. O GitHub Pages publica em um ou dois minutos.
+
+### Acrescentar uma app nova
+
+1. Criar uma pasta nova (por exemplo, `contar/`) com o seu `index.html`, `manifest.webmanifest`, ícones e `sw.js` (com uma `VERSION` própria, como `contar-v1`).
+2. Acrescentar um cartão para ela no `index.html` da raiz.
+3. Acrescentar uma linha à tabela no início deste README.
+
+### Ativar o GitHub Pages (só da primeira vez)
+
 Settings › Pages › Build and deployment: Source «Deploy from a branch», Branch `main`, pasta `/ (root)`, e depois «Save».
 
-## Instalar no iPad
-Abrir o endereço da app no Safari e tocar em Partilhar › «Adicionar ao ecrã principal». A app abre em ecrã inteiro e funciona sem internet.
+## Licença
 
-## Atualizar uma app
-Depois de alterar os ficheiros de uma app, aumentar a `VERSION` no `sw.js` dessa app (por exemplo, `ler-v1` passa a `ler-v2`) para os dispositivos instalados receberem a nova versão.
+O código está sob a licença [GNU GPL v3](LICENSE). As fontes Andika, Fredoka e Playwrite PT são distribuídas sob a SIL Open Font License 1.1.
