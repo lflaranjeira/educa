@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Aprender a ler</title>
 <meta name="claude:search" content="Jogo para crianças do 1.º ano aprenderem a ler em português de Portugal. O adulto marca as letras que a criança já conhece e as palavras, frases e imagens usam só essas letras. A criança lê palavras e frases, ouve uma letra e escolhe-a, completa palavras com o ditongo que falta, junta sílabas, desenha letras com o dedo e lê pequenas histórias, ganhando autocolantes para a caderneta, escolhe a imagem certa e escreve a palavra de uma imagem, com estrelas, medalhas e voz. Ecrã amarelo e azul com letras grandes, ao estilo de um caderno de leitura ou jogo educativo.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -35,6 +35,11 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+.gate{max-width:520px;margin:0 auto;padding:clamp(22px,4vw,40px);text-align:center}
+.gate .q{font:600 clamp(24px,4vw,32px)/1.25 var(--f1);margin:18px 0}
+.gate input{font:700 34px var(--f2);width:160px;text-align:center;padding:8px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+.gate input:focus{outline:4px solid var(--blue)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--f2);overflow-x:clip}
 button{font:600 18px var(--f1);color:inherit;cursor:pointer;border:0;border-radius:18px;min-height:48px;padding:10px 20px}
 button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
@@ -206,6 +211,16 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--blue)}
       <p class="lead" id="bookTx"></p>
       <div class="book" id="bookGrid"></div>
       <div class="acts" style="margin-top:24px"><button class="b1" id="bookDone">Voltar</button></div>
+    </div>
+  </section>
+
+  <section id="gate" hidden>
+    <div class="card gate">
+      <h1>Só para adultos</h1>
+      <p class="q" id="gateQ"></p>
+      <form id="gateF"><input id="gateA" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Resposta"></form>
+      <p class="note" id="gateMsg">Escreva a resposta em algarismos.</p>
+      <div class="acts"><button class="b2" id="gateNo">Cancelar</button><button class="b1" id="gateOk">Entrar</button></div>
     </div>
   </section>
 
@@ -400,7 +415,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 function flash(txt,good,em){const st=$('stage');st.querySelector('.msg')?.remove();const m=document.createElement('div');m.className='msg '+(good?'good':'bad');m.textContent=txt;if(em){const e=document.createElement('span');e.className='em';e.textContent=' '+em;m.appendChild(e)}st.appendChild(m);setTimeout(()=>m.remove(),1400)}
 
 /* ecrãs */
-function show(id){for(const s of['home','play','done','adult','book'])$(s).hidden=s!==id;window.scrollTo(0,0)}
+function show(id){for(const s of['home','play','done','adult','book','gate'])$(s).hidden=s!==id;window.scrollTo(0,0)}
 function stars0(){$('starN').textContent=stars}
 function renderHome(){
   const ks=[...known].sort(byAlpha);
@@ -426,7 +441,11 @@ function renderHome(){
 }
 function openBook(){const n=Math.floor(stars/5),k=Math.min(n,STICKERS.length);$('bookTx').textContent=k?`Tens ${k} de ${STICKERS.length} autocolantes. Ganhas um novo a cada 5 estrelas. Faltam ${5-stars%5}.`:`Ganhas um autocolante a cada 5 estrelas. Faltam ${5-stars%5} para o primeiro.`;$('bookGrid').innerHTML=STICKERS.map((s,i)=>i<k?`<div class="stk">${s}</div>`:`<div class="stk lock">${i+1}</div>`).join('');show('book')}
 function renderRev(){const ks=Object.entries(rep).filter(([k,b])=>b<=1).map(([k])=>k.split(':').slice(1).join(':'));$('rev').innerHTML=ks.length?ks.slice(0,40).map(k=>`<span>${esc(k)}</span>`).join(''):'<span>Ainda nada. Muito bem!</span>'}
-function openAdult(){renderAdult();show('adult')}
+const NUM=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze'];
+let gateAns=0;
+function openAdult(){const a=6+Math.floor(Math.random()*7),b=6+Math.floor(Math.random()*4);gateAns=a*b;
+  $('gateQ').textContent=`Quanto é ${NUM[a]} vezes ${NUM[b]}?`;$('gateA').value='';$('gateMsg').textContent='Escreva a resposta em algarismos.';show('gate');setTimeout(()=>$('gateA').focus(),50)}
+function gateTry(){if(+$('gateA').value.trim()===gateAns&&$('gateA').value.trim()!==''){renderAdult();show('adult')}else{$('gateMsg').textContent='Resposta errada. Experimente esta.';const m=$('gateMsg').textContent;openAdult();$('gateMsg').textContent=m}}
 function renderAdult(){
   $('grid').innerHTML=ALPHA.map(k=>`<button class="lt" data-k="${k}" aria-pressed="${known.has(k)}">${k}</button>`).join('');
   $('grid').querySelectorAll('.lt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;known.has(k)?known.delete(k):known.add(k);b.setAttribute('aria-pressed',known.has(k));save();adultInfo()});
@@ -556,6 +575,12 @@ addEventListener('keydown',e=>{if(!keyH||$('play').hidden||e.ctrlKey||e.metaKey|
 /* ligações */
 $('goHome').onclick=()=>{renderHome();show('home')};
 $('goAdult').onclick=openAdult;
+$('gateOk').onclick=gateTry;
+$('gateF').addEventListener('submit',e=>{e.preventDefault();gateTry()});
+$('gateNo').onclick=()=>{renderHome();show('home')};
+const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(isApp){for(const ev of['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});}
 $('goBook').onclick=openBook;
 $('bookDone').onclick=()=>{renderHome();show('home')};
 $('resetRep').onclick=()=>{rep={};saveRep();renderRev()};
