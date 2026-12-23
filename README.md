@@ -7,6 +7,7 @@ Apps web, simples e gratuitas, para ajudar as crianças a aprender em português
 | App | Para quê | Endereço |
 |---|---|---|
 | Aprender a ler | Primeiras leituras: letras, sílabas, palavras, frases e histórias | https://lflaranjeira.github.io/educa/aprender-a-ler/ |
+| Aprender a contar | Matemática do 1.º ano: números, contas, lógica e labirintos | https://lflaranjeira.github.io/educa/aprender-a-contar/ |
 
 ## Aprender a ler
 
@@ -59,6 +60,28 @@ Os sons das consoantes (pe, te, le…) vêm gravados dentro da app. As gravaçõ
 
 Não há contas, publicidade nem recolha de dados. O progresso, as definições e as gravações ficam guardados só no browser do aparelho (`localStorage` e IndexedDB) e nunca saem dele. Limpar os dados do site no browser apaga tudo.
 
+## Aprender a contar
+
+Jogos de matemática do 1.º ano, a partir das [Aprendizagens Essenciais](https://www.dge.mec.pt/sites/default/files/Curriculo/Aprendizagens_Essenciais/ae_mat_1a_junho_2021_dp.pdf). O adulto liga o que a criança já sabe e escolhe até que número conta (5 a 100) e até onde vão as contas (5 a 100). Os jogos usam só isso.
+
+| Jogo | O que a criança faz |
+|---|---|
+| Quantos são? | Conta e toca no número certo. |
+| Ouvir o número | Ouve e toca no número certo. |
+| Qual é maior? | Escolhe o maior ou o menor, ou diz que são iguais. |
+| Comboio dos números | Descobre o número ou o lugar que falta. |
+| Amigos do 10 | Completa a caixa de 5 ou de 10. |
+| Juntar e tirar | Faz a conta e escreve o resultado. |
+| A rã na reta | Salta na reta numérica até ao resultado. |
+| Fábrica das dezenas | Monta números com barras e cubos; pares e ímpares. |
+| Problemas | Ouve uma história curta e descobre o resultado. |
+| Contas por extenso | Lê a conta escrita com palavras, como «um + um». |
+| O que vem a seguir? | Descobre a regra de uma sequência. |
+| Detetive da lógica | Encontra o intruso, completa quadros e sudokus de imagens. |
+| Labirintos | Leva uma criatura até à estrela ou segue um caminho de números. |
+
+Cada 5 estrelas dão um cromo novo: são 60 criaturas originais, em 20 famílias com três formas. Se a app «Aprender a ler» for usada no mesmo browser, as contas por extenso podem usar só números escritos com as letras que a criança já conhece.
+
 ## Instalar num tablet ou telemóvel
 
 - **iPad / iPhone:** abrir o endereço da app no Safari e tocar em Partilhar › «Adicionar ao ecrã principal».
@@ -74,6 +97,7 @@ O projeto é HTML, CSS e JavaScript simples: sem dependências, sem frameworks e
 .
 ├── index.html            Página inicial do Educa, com a lista de apps
 ├── .nojekyll             Diz ao GitHub Pages para servir os ficheiros sem processar
+├── aprender-a-contar/    Mesma estrutura, com os seus ícones, fontes e sw.js
 └── aprender-a-ler/
     ├── index.html        A app inteira (HTML, CSS, JS, conteúdos e sons)
     ├── sw.js             Service worker: guarda a app para funcionar sem internet
