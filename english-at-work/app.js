@@ -66,13 +66,37 @@ addEventListener('click', () => {
   au.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
   au.play().catch(() => {});
 }, true);
-function hush() { playNo++; if (settle) settle(false); settle = null; au.pause(); document.querySelectorAll('.on[data-au]').forEach(b => b.classList.remove('on')); }
+function hush() { playNo++; if (settle) settle(false); settle = null; au.ontimeupdate = null; au.pause(); document.querySelectorAll('.on[data-au]').forEach(b => b.classList.remove('on')); }
 // Devolve true se tocou até ao fim, false se foi interrompido
+// Em alguns telemóveis, sobretudo Android, o som sai com atraso: quando o clipe acaba, o último pedaço ainda está por ouvir,
+// perde-se e aparece no início do som seguinte. Por isso cada som leva silêncio no fim, e é o silêncio que se perde.
+const TAIL = 1, SIL = (() => {
+  // Uma trama MP3 de silêncio (24 kHz, mono, 40 kbit/s, 24 ms), igual às dos clipes
+  const f = new Uint8Array(120).fill(0x55); f.set([0xff, 0xf3, 0x54, 0xc4, 0x94, 0, 0, 3, 0x48, 0, 0, 0, 0]); 
+  const n = Math.ceil(TAIL / .024), o = new Uint8Array(120 * n); for (let i = 0; i < n; i++) o.set(f, i * 120); return o;
+})();
+const wavs = new WeakMap();
+// A gravação passa a WAV com silêncio no fim. Se o browser não a conseguir ler, toca-se tal como está.
+async function mineWav(b) {
+  if (wavs.has(b)) return wavs.get(b);
+  let out = b;
+  try {
+    const a = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await b.arrayBuffer()), x = a.getChannelData(0), n = x.length + 24000 * TAIL, v = new DataView(new ArrayBuffer(44 + n * 2));
+    const tx = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+    tx(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); tx(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 24000, true); v.setUint32(28, 48000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tx(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+    out = new Blob([v], { type: 'audio/wav' });
+  } catch { /* fica a gravação original */ }
+  wavs.set(b, out); return out;
+}
+async function playMine(b) { hush(); const no = playNo, w = await mineWav(b); return no === playNo ? playBlob(w) : false; }
 async function playBlob(blob, speed = 1) {
   hush(); const no = playNo;
   if (url) URL.revokeObjectURL(url);
   au.src = url = URL.createObjectURL(blob); au.playbackRate = speed; au.preservesPitch = true;
   const end = new Promise(res => { settle = res; au.onended = () => res(true); au.onpause = () => { if (au.paused && !au.ended) res(false); }; au.onerror = () => res(false); });
+  // O botão deixa de estar aceso quando a fala acaba, sem esperar pelo silêncio
+  au.ontimeupdate = () => { if (au.duration - au.currentTime < TAIL) document.querySelectorAll('.on[data-au], .ph.on').forEach(b => b.classList.remove('on')); };
   await au.play(); au.playbackRate = speed;
   return await end && no === playNo;
 }
@@ -80,13 +104,14 @@ async function playId(id, speed) {
   hush(); const no = playNo, [n, s, l] = AU.clips[id];
   const buf = await pack(n);
   if (no !== playNo) return false;
-  return playBlob(new Blob([buf.slice(s, s + l)], { type: 'audio/mpeg' }), speed);
+  return playBlob(new Blob([buf.slice(s, s + l), SIL], { type: 'audio/mpeg' }), speed);
 }
+let pressNo = 0; // um toque novo no mesmo botão não é apagado pelo fim do anterior
 async function press(btn, fn) {
-  hush(); if (btn) btn.classList.add('on');
+  hush(); const no = ++pressNo; if (btn) btn.classList.add('on');
   try { return await playKeep(btn, fn); }
   catch (e) { if (e.name !== 'AbortError' && e.name !== 'NotAllowedError') toast('Não consegui carregar o áudio. Verifica a ligação à internet.'); return false; }
-  finally { if (btn) btn.classList.remove('on'); }
+  finally { if (btn && no === pressNo) btn.classList.remove('on'); }
 }
 function playKeep(btn, fn) { const p = fn(); if (btn) btn.classList.add('on'); return p; }
 function toast(t) {
@@ -116,6 +141,7 @@ async function startRec() {
 }
 async function stopRec() {
   const r = rec; rec = null; if (!r) return null;
+  await new Promise(res => setTimeout(res, 300)); // o microfone também tem atraso: não corta a última sílaba
   if (r.mr.state !== 'inactive') await new Promise(res => { r.mr.onstop = res; setTimeout(res, 2000); try { r.mr.stop(); } catch { res(); } });
   r.st.getTracks().forEach(t => t.stop()); session('playback');
   const b = new Blob(r.ch, { type: r.mr.mimeType || 'audio/mp4' });
@@ -281,7 +307,7 @@ function finish(big, tx, extra = '') {
 const auBtns = (id, mine, speedy = true) => `<div class="play"><button class="btn alt" data-au="m">${I.play}Modelo</button>${speedy ? `<button class="btn alt" data-au="s">${I.slow}Devagar</button>` : ''}${mine ? `<button class="btn alt" data-au="v">${I.me}A tua voz</button>` : ''}</div>`;
 function wire(id, mine) {
   const on = (k, f) => { const b = pMain.querySelector(`[data-au=${k}]`); if (b) b.onclick = () => b.classList.contains('on') ? hush() : press(b, f); return b; };
-  on('s', () => playId(id, .78)); on('v', () => playBlob(mine));
+  on('s', () => playId(id, .78)); on('v', () => playMine(mine));
   return on('m', () => playId(id));
 }
 const mark1 = x => x.ex.replace(/\{(.+?)\}/, '<u>$1</u>');
@@ -317,7 +343,7 @@ function doRep(it) {
     if (b) {
       mine = b; draw(); heardBox(b, it.en); const v = pMain.querySelector('[data-au=v]'), me = P, i = P.i;
       // Compara logo: primeiro a voz da pessoa, depois o modelo
-      press(v, () => playBlob(b)).then(ok => { if (ok && P === me && P.i === i) press(pMain.querySelector('[data-au=m]'), () => playId(it.au)); });
+      press(v, () => playMine(b)).then(ok => { if (ok && P === me && P.i === i) press(pMain.querySelector('[data-au=m]'), () => playId(it.au)); });
     }
     mark();
     pFoot.innerHTML = `<div class="two"><button class="btn alt" id="ag">Repetir</button><button class="btn" id="nx">Seguinte</button></div>`;
@@ -367,7 +393,7 @@ function doTalk(it) {
     pMain.innerHTML = `<div>${sec ? `<p class="lab">Falaste ${mmss(sec)}, com ${mmss(p.s)} de referência</p>` : ''}<h2>O que conseguiste incluir?</h2><ul class="goals">${p.pts.map(g => `<li><label><input type="checkbox">${g}</label></li>`).join('')}</ul><h2 style="margin:28px 0 8px">Um modelo</h2><p class="big long" lang="en">${p.a}</p>${auBtns('p-' + p.id, b)}</div>`;
     const m = wire('p-' + p.id, b), v = pMain.querySelector('[data-au=v]');
     pFoot.innerHTML = `<div class="two"><button class="btn alt" id="ag">Falar outra vez</button><button class="btn" id="nx">Concluir</button></div>`;
-    if (v) { const c = v.cloneNode(true); c.style.width = '100%'; c.style.marginTop = '12px'; pMain.querySelector('.goals').before(c); c.onclick = () => c.classList.contains('on') ? hush() : press(c, () => playBlob(b)); }
+    if (v) { const c = v.cloneNode(true); c.style.width = '100%'; c.style.marginTop = '12px'; pMain.querySelector('.goals').before(c); c.onclick = () => c.classList.contains('on') ? hush() : press(c, () => playMine(b)); }
     heardBox(b, null, null, pMain.querySelector('.goals'));
     $('#ag').onclick = () => { hush(); doTalk(it); };
     $('#nx').onclick = () => { const o = S.pit[p.id] || { n: 0 }; if (sec) { o.n++; o.last = day(); S.pit[p.id] = o; mark(); } close(); };
@@ -411,7 +437,7 @@ function startSim(s) {
       run = true; b.innerHTML = I.stop + 'Parar';
       for (const x of q) {
         if (!run || !await press(null, () => playId(`q-${s.id}-${x.i}`))) break;
-        if (!run || !await press(null, () => x.mine ? playBlob(x.mine) : playId(`a-${s.id}-${x.i}`))) break;
+        if (!run || !await press(null, () => x.mine ? playMine(x.mine) : playId(`a-${s.id}-${x.i}`))) break;
       }
       run = false; if (b.isConnected) b.innerHTML = I.play + 'Ouvir tudo';
     };
@@ -493,8 +519,8 @@ const phr = o => `<button class="ph" data-id="${o.id}">${I.play}<div><b lang="en
 function hear(root) {
   root.querySelectorAll('.ph').forEach(b => b.onclick = async () => {
     const was = b.classList.contains('on'), id = b.dataset.id; document.querySelectorAll('.ph.on').forEach(x => x.classList.remove('on')); hush(); if (was) return;
-    b.classList.add('on');
-    try { if (id[0] === 'w') { if (!await playId(id)) return; } await playId(IT[id].au); } catch (e) { if (e.name !== 'AbortError') toast('Não consegui carregar o áudio. Verifica a ligação à internet.'); } finally { b.classList.remove('on'); }
+    const no = ++pressNo; b.classList.add('on');
+    try { if (id[0] === 'w') { if (!await playId(id)) return; } await playId(IT[id].au); } catch (e) { if (e.name !== 'AbortError') toast('Não consegui carregar o áudio. Verifica a ligação à internet.'); } finally { if (no === pressNo) b.classList.remove('on'); }
   });
 }
 function group(m, k, back, rows) {
