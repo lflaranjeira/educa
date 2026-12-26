@@ -1,9 +1,9 @@
 // Guarda a app no dispositivo para funcionar sem internet.
 // Ao mudar qualquer ficheiro, aumentar a versão para os dispositivos receberem a nova versão.
-const VERSION = 'ingles-v4';
+const VERSION = 'ingles-v5';
 const AUDIO = 'ingles-audio'; // os sons ficam à parte: o nome do ficheiro muda quando o som muda
 const MODELO = 'ingles-modelo'; // o modelo de transcrição, guardado só por quem o liga
-const FILES = ['./', 'index.html', 'style.css', 'content.js', 'vocab.js', 'app.js', 'audio/index.js', 'ouvido/ouvido.js', 'ouvido/ort.mjs', 'manifest.webmanifest',
+const FILES = ['./', 'index.html', 'style.css', 'content.js', 'vocab.js', 'apoio.js', 'app.js', 'audio/index.js', 'ouvido/ouvido.js', 'ouvido/ort.mjs', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/archivo-latin-wdth-normal.woff2'];
 
 self.addEventListener('install', e => {

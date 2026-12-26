@@ -90,12 +90,14 @@ Inglês profissional para adultos com nível intermédio, centrado na fala e pen
 | Secção | O que se faz |
 |---|---|
 | Hoje | Treino diário: itens novos, itens a rever e um tema de gramática. |
-| Falar | 10 simulações por turnos e 6 apresentações com tempo. |
-| Frases | 96 frases para 8 momentos, de abrir a reunião a lidar com uma falha em direto. |
+| Falar | 13 simulações por turnos (3 curtas, para começar) e 6 apresentações com tempo. |
+| Frases | 112 frases: 16 curtas para começar e 96 para 8 momentos, de abrir a reunião a lidar com uma falha em direto. |
 | Termos | 176 termos de consultoria informática, ERP e finanças, números, *phrasal verbs* e falsos amigos. |
 | Gramática | 10 temas, com os erros típicos de quem fala português. |
 
 O que não saiu bem volta mais cedo; o que saiu bem volta passados 1, 3, 7, 14 e 30 dias. As gravações ficam só na memória e desaparecem ao fechar o treino. Se o microfone falhar, o treino continua sem gravar.
+
+**Ajuda:** há três níveis. Com muita ajuda (por omissão), a pessoa vê a tradução e lê em voz alta uma resposta simples; com alguma, vê o que dizer em português e o início de cada frase; com pouca, responde por sua conta. O botão PT mostra ou esconde a tradução em qualquer ecrã. As traduções e as versões simples estão em `apoio.js`.
 
 **O que a app percebeu (em teste):** quem quiser pode ligar a transcrição, que descarrega 59 MB uma só vez. A app escreve o que percebeu da gravação e, nas frases com texto certo, assinala as palavras que não percebeu. Tudo corre no aparelho, na pasta `ouvido/`: o modelo [Moonshine tiny](https://github.com/moonshine-ai/moonshine) (inglês, licença MIT) no [ONNX Runtime Web](https://onnxruntime.ai) (licença MIT). É uma pista, não uma nota de pronúncia.
 
@@ -117,7 +119,7 @@ O projeto é HTML, CSS e JavaScript simples: sem dependências, sem frameworks e
 ├── index.html            Página inicial do Educa, com a lista de apps
 ├── .nojekyll             Diz ao GitHub Pages para servir os ficheiros sem processar
 ├── aprender-a-contar/    Mesma estrutura, com os seus ícones, fontes e sw.js
-├── english-at-work/      Código e conteúdos em ficheiros separados (app.js, content.js, vocab.js, style.css) e audio/
+├── english-at-work/      Código e conteúdos em ficheiros separados (app.js, content.js, vocab.js, apoio.js, style.css) e audio/
 └── aprender-a-ler/
     ├── index.html        A app inteira (HTML, CSS, JS, conteúdos e sons)
     ├── sw.js             Service worker: guarda a app para funcionar sem internet

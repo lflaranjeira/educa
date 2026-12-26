@@ -172,7 +172,7 @@ C.sims = [
 
 // Apresentações cronometradas
 C.pitch = [
-{id:'elev', t:'O produto em 45 segundos', s:45, b:'Alguém num evento pergunta: «So, what does your company do?»', pts:['Quem ajudas','Que problema têm','O que muda com o produto','Uma pergunta para continuar a conversa'],
+{id:'elev', t:'O produto em poucas palavras', s:45, b:'Alguém num evento pergunta: «So, what does your company do?»', pts:['Quem ajudas','Que problema têm','O que muda com o produto','Uma pergunta para continuar a conversa'],
 a:"We help growing companies run their finance and operations in one system. Most of our customers come to us when their spreadsheets stop working. Orders are in one place, stock is in another, and nobody trusts the numbers. We bring all of that together, so when someone asks how much stock you have or who owes you money, there's one answer. And because we stay with you after go-live, you're not left on your own with it. How do you handle that in your company today?"},
 {id:'open', t:'Abrir uma demonstração', s:60, b:'Tens seis pessoas na chamada. Prepara o terreno antes de partilhares o ecrã.', pts:['Boas-vindas e quem és','O que ouviste do cliente','As três coisas que vais mostrar','Como fazer perguntas'],
 a:"Good morning, everyone, and thank you for your time. When we spoke last week, you told me about three problems. Approvals get stuck in people's inboxes, stock levels are never quite right, and closing the month takes too long. So that's exactly what I'm going to show you today. First, how a purchase gets approved. Then, how stock is updated. And finally, what the month-end looks like. It'll take about thirty minutes, and I've left time for questions at the end. But please stop me if anything isn't clear. Let me share my screen."},
