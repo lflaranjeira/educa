@@ -97,6 +97,8 @@ Inglês profissional para adultos com nível intermédio, centrado na fala e pen
 
 O que não saiu bem volta mais cedo; o que saiu bem volta passados 1, 3, 7, 14 e 30 dias. As gravações ficam só na memória e desaparecem ao fechar o treino. Se o microfone falhar, o treino continua sem gravar.
 
+**O que a app percebeu (em teste):** quem quiser pode ligar a transcrição, que descarrega 59 MB uma só vez. A app escreve o que percebeu da gravação e, nas frases com texto certo, assinala as palavras que não percebeu. Tudo corre no aparelho, na pasta `ouvido/`: o modelo [Moonshine tiny](https://github.com/moonshine-ai/moonshine) (inglês, licença MIT) no [ONNX Runtime Web](https://onnxruntime.ai) (licença MIT). É uma pista, não uma nota de pronúncia.
+
 O áudio é sintético, gerado com o modelo [Kokoro-82M](https://github.com/hexgrad/kokoro) (licença Apache 2.0). Está em poucos ficheiros MP3 na pasta `audio/`, e o `audio/index.js` diz onde começa cada som. Ao mudar um texto em inglês, é preciso voltar a gerar o áudio.
 
 ## Instalar num tablet ou telemóvel

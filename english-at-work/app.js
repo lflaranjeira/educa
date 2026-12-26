@@ -16,7 +16,7 @@ const I = {
 /* ---------- Progresso (só neste aparelho) ---------- */
 const KEY = 'ingles-v1';
 const S = Object.assign({ b: {}, days: {}, sims: {}, pit: {}, gr: {} }, load());
-S.set = Object.assign({ mic: true, auto: true, text: false, fresh: 6 }, S.set);
+S.set = Object.assign({ mic: true, auto: true, text: false, fresh: 6, asr: false, asrNo: false }, S.set);
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* sem armazenamento: funciona, mas não guarda */ } }
 // Dia local, em número, para não falhar à volta da meia-noite nem com a hora de verão
@@ -158,12 +158,104 @@ function micZone(done, o = {}) {
   idle();
 }
 
+/* ---------- O que a app percebeu ----------
+   Transcreve a gravação neste aparelho (ouvido/ouvido.js). É uma pista, não uma nota: o modelo também se engana
+   e às vezes adivinha palavras pelo contexto. */
+const ASR_MB = 59, BUSY = 'ingles-ouvido';
+const asrCan = !!(window.Worker && window.WebAssembly && window.OfflineAudioContext);
+let wk = null, wkNo = 0, wkP = null, onLoad = null; const wait = {};
+const flag = v => { try { v ? localStorage.setItem(BUSY, v) : localStorage.removeItem(BUSY); } catch { /* sem armazenamento */ } };
+let asrFell = false;
+try { if (localStorage.getItem(BUSY)) { asrFell = true; S.set.asr = false; flag(''); save(); } } catch { /* sem armazenamento */ }
+addEventListener('pagehide', () => flag('')); // sair a meio não é uma falha; se a app cair, este aviso não chega a correr
+function ask(t, x) {
+  if (!wk) {
+    wk = new Worker('ouvido/ouvido.js', { type: 'module' });
+    wk.onmessage = ({ data: d }) => { if (d.t === 'load') { if (onLoad) onLoad(d.p); return; } const w = wait[d.id]; delete wait[d.id]; if (w) d.t === 'ok' ? w[0](d) : w[1](Error(d.m)); };
+    wk.onerror = () => { for (const k in wait) { wait[k][1](Error('worker')); delete wait[k]; } asrStop(); };
+  }
+  return new Promise((ok, no) => { const id = ++wkNo; wait[id] = [ok, no]; wk.postMessage({ t, id, x }, x ? [x.buffer] : []); });
+}
+function asrStop() { if (wk) wk.terminate(); wk = wkP = null; for (const k in wait) { wait[k][1](Error('parado')); delete wait[k]; } flag(''); }
+const asrLoad = () => wkP || (wkP = (flag('1'), ask('load')).finally(() => flag('')).catch(e => { wkP = null; throw e; }));
+async function hearBlob(b) {
+  await asrLoad();
+  const a = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await b.arrayBuffer());
+  const x = a.getChannelData(0).slice(); flag('1');
+  try { return (await ask('hear', x)).w; } finally { flag(''); }
+}
+// Comparação com a frase certa: ignora pontuação, maiúsculas e formas diferentes de escrever o mesmo som
+const N1 = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), N10 = '  twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+const num = n => n < 20 ? N1[n] : n < 100 ? N10[n / 10 | 0] + (n % 10 ? ' ' + N1[n % 10] : '') : String(n);
+const ORD = { '1st': 'first', '2nd': 'second', '3rd': 'third' };
+const SAME = {}; [['to', 'too', 'two'], ['for', 'four'], ['by', 'buy', 'bye'], ['their', 'there', 'theyre'], ['your', 'youre'], ['were', 'weare'], ['its', 'itis'], ['right', 'write'], ['one', 'won'], ['ok', 'okay'], ['here', 'hear'], ['know', 'no'], ['site', 'sight'], ['root', 'route'], ['stock', 'stocks'], ['cancelled', 'canceled'], ['centre', 'center'], ['programme', 'program']].forEach(g => { if (g[0] !== 'stock') g.forEach(w => { SAME[w] = g[0]; }); });
+const plain = w => { w = w.replace(/isation/g, 'ization').replace(/([^aeiou]|al|ar)ise(d|s|r)?$/, '$1ize$2').replace(/ising$/, 'izing'); return SAME[w] || w; };
+function toks(t) {
+  return t.toLowerCase().replace(/[’‘]/g, "'").replace(/€\s?([\d.,]+)( million)?/g, '$1$2 euros').replace(/%/g, ' per cent ').replace(/\bpercent\b/g, 'per cent')
+    .replace(/(\d)\.(\d)/g, '$1 point $2').replace(/\b(1st|2nd|3rd)\b/g, m => ORD[m]).replace(/\b(\d+)th\b/g, (m, n) => num(+n).replace(/y$/, 'ie').replace(/ve$/, 'f').replace(/t$/, '').replace(/nine$/, 'nin') + 'th').replace(/\b\d{1,2}\b/g, n => num(+n))
+    .replace(/\balright\b/g, 'all right').replace(/\bcannot\b/g, "can't").replace(/\bcan not\b/g, "can't").replace(/[-–—/]/g, ' ').replace(/'/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+}
+// Devolve as palavras da frase certa com true (percebida) ou false
+function match(want, got) {
+  const ws = want.split(/\s+/).filter(Boolean), A = [], G = toks(got).map(plain);
+  ws.forEach((w, i) => toks(w).forEach(t => A.push([plain(t), i])));
+  const n = A.length, m = G.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i][0] === G[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ok = Array(n).fill(false); let i = 0, j = 0, i0 = 0, j0 = 0;
+  // Entre duas palavras iguais, «road map» e «roadmap» contam como o mesmo
+  const gap = (i1, j1) => { const a = A.slice(i0, i1).map(x => x[0]).join(''), g = G.slice(j0, j1).join(''); if (a && plain(a) === plain(g)) for (let k = i0; k < i1; k++) ok[k] = true; };
+  while (i < n && j < m) { if (A[i][0] === G[j]) { gap(i, j); ok[i] = true; i0 = ++i; j0 = ++j; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  gap(n, m);
+  const W = ws.map(w => [w, true]); A.forEach((a, k) => { if (!ok[k]) W[a[1]][1] = false; });
+  return { W, share: n ? ok.filter(Boolean).length / n : 0 };
+}
+const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+// Acrescenta a caixa ao ecrã. want = frase certa, ou null nas respostas livres; keys = expressões sugeridas
+function heardBox(b, want, keys, after) {
+  if (!b || !asrCan) return;
+  const box = document.createElement('section'), me = P, step0 = P.i; box.className = 'heard'; box.setAttribute('aria-live', 'polite');
+  (after || pMain.querySelector('.play')).after(box);
+  const live = () => P === me && P.i === step0 && box.isConnected;
+  if (!S.set.asr) {
+    if (asrFell) { box.innerHTML = '<p class="soft">A transcrição foi desligada, porque a app fechou enquanto a usava. Podes voltar a ligá-la nas opções.</p>'; return; }
+    if (S.set.asrNo) { box.remove(); return; }
+    box.innerHTML = `<h3>Queres ver se te percebem?</h3><p class="soft">A app escreve o que percebeu da tua gravação, sem a enviar para lado nenhum. Precisa de descarregar ${ASR_MB} MB, uma só vez.</p><div class="two"><button class="btn alt" id="hNo">Agora não</button><button class="btn alt" id="hYes">Descarregar</button></div>`;
+    box.querySelector('#hNo').onclick = () => { S.set.asrNo = true; save(); box.remove(); };
+    box.querySelector('#hYes').onclick = () => { S.set.asr = true; save(); run(); };
+    return;
+  }
+  run();
+  async function run() {
+    box.innerHTML = '<h3>O que a app percebeu</h3><p class="soft" id="hSt">A ouvir a tua gravação…</p>';
+    onLoad = p => { const e = box.querySelector('#hSt'); if (e && p < 1) e.textContent = `A preparar, ${Math.round(p * 100)} %…`; else if (e) e.textContent = 'A ouvir a tua gravação…'; };
+    let w; try { w = await hearBlob(b); } catch (e) {
+      if (live()) { box.innerHTML = `<h3>O que a app percebeu</h3><p class="soft">${e.message === 'rede' || e.message === 'Failed to fetch' || e.message === 'Load failed' ? 'Não consegui descarregar o que falta. Verifica a ligação à internet.' : 'Não consegui transcrever esta gravação.'}</p><button class="lnk">Tentar outra vez</button>`; box.querySelector('button').onclick = run; } return;
+    }
+    if (!live()) return;
+    const said = w.map(x => x[0]).join(' ');
+    if (!said) { box.innerHTML = '<h3>O que a app percebeu</h3><p>Não ouvi nenhuma palavra. Fala mais perto do microfone.</p>'; return; }
+    let v = '', t = `<p lang="en" class="said">${w.map(([x, q]) => q < .4 ? `<span class="q">${esc(x)}</span>` : esc(x)).join(' ')}</p>`;
+    if (want) {
+      const { W, share } = match(want, said), miss = W.filter(x => !x[1]).length;
+      if (!miss) v = '<p class="v ok">Percebeu todas as palavras.</p>';
+      else if (share < .5) v = '<p class="v">Percebeu outra coisa. Se disseste a frase por outras palavras, vê se o texto bate certo com o que disseste.</p>';
+      else { v = `<p class="v">${miss === 1 ? 'Não percebeu uma palavra' : `Não percebeu ${miss} palavras`} da frase:</p>`; t = `<p lang="en" class="said">${W.map(([x, ok]) => ok ? esc(x) : `<span class="x">${esc(x)}</span>`).join(' ')}</p><p class="soft">Percebeu: <span lang="en">${esc(said)}</span></p>`; }
+      if (!miss) t = '';
+    } else {
+      if (keys) { const g = ' ' + toks(said).map(plain).join(' ') + ' ', u = keys.filter(k => g.includes(' ' + toks(k).map(plain).join(' ') + ' ')); if (u.length) v = `<div class="chips" lang="en">${u.map(k => `<span class="hit">${I.ok}${k}</span>`).join('')}</div>`; }
+      if (w.some(x => x[1] < .4)) t += '<p class="soft sm">A tracejado, as palavras de que teve menos certeza.</p>';
+    }
+    box.innerHTML = `<h3>O que a app percebeu</h3>${want ? v + t : t + v}<p class="soft sm">É uma pista, não uma nota: a app também se engana.</p>`;
+  }
+}
+
 /* ---------- Sessão de treino ---------- */
 let P = null, cleanup = null, lastFocus = null;
 function open(items, end) {
   if (micBad !== 'NotAllowedError') micBad = ''; // uma falha passageira não desliga a gravação para sempre
   lastFocus = document.activeElement; P = { q: items, i: 0, n: items.length, ok: 0, end };
   player.hidden = false; $('#app').inert = true; step(); lock();
+  if (S.set.asr && canRec()) asrLoad().catch(() => {}); // fica pronto enquanto a pessoa pensa
 }
 function close() {
   if (cleanup) cleanup(); cleanup = null; P = null; stopRec(); hush();
@@ -202,7 +294,7 @@ function doSay(it) {
     : `<div><p class="lab">${it.k === 'g' ? 'Diz em inglês' : it.g}</p><p class="big">${it.cue}</p></div>`;
   micZone(b => {
     pMain.innerHTML = `<div><p class="soft">${w ? it.pt : it.cue}</p><p class="big" lang="en" style="margin-top:12px">${w ? mark1(it) : it.en}</p>${it.note ? `<p class="sub">${it.note}</p>` : ''}${auBtns(it.au, b)}</div>`;
-    const m = wire(it.au, b);
+    const m = wire(it.au, b); heardBox(b, it.en);
     if (S.set.auto) press(m, () => playId(it.au));
     pFoot.innerHTML = `<div class="rate"><button class="btn alt">Não saiu<small>repete já</small></button><button class="btn alt">Com esforço<small>amanhã</small></button><button class="btn">Saiu bem<small>mais tarde</small></button></div>`;
     pFoot.querySelectorAll('.btn').forEach((e, r) => e.onclick = () => {
@@ -223,7 +315,7 @@ function doRep(it) {
   const m = draw(); if (S.set.auto) press(m, () => playId(it.au));
   const zone = () => micZone(b => {
     if (b) {
-      mine = b; draw(); const v = pMain.querySelector('[data-au=v]'), me = P, i = P.i;
+      mine = b; draw(); heardBox(b, it.en); const v = pMain.querySelector('[data-au=v]'), me = P, i = P.i;
       // Compara logo: primeiro a voz da pessoa, depois o modelo
       press(v, () => playBlob(b)).then(ok => { if (ok && P === me && P.i === i) press(pMain.querySelector('[data-au=m]'), () => playId(it.au)); });
     }
@@ -261,7 +353,7 @@ function doTurn(it) {
   micZone(b => {
     it.mine = b;
     pMain.innerHTML = `<div><p class="soft" lang="en">${u.q}</p><h3 style="margin:16px 0 6px">Uma resposta possível</h3><p class="big long" lang="en">${u.a}</p>${auBtns(a, b)}<h3 style="margin-top:26px">O que conseguiste dizer?</h3><ul class="goals">${u.g.map(g => `<li><label><input type="checkbox">${g}</label></li>`).join('')}</ul></div>`;
-    const m = wire(a, b); if (S.set.auto) press(m, () => playId(a));
+    const m = wire(a, b); heardBox(b, null, u.k); if (S.set.auto) press(m, () => playId(a));
     pFoot.innerHTML = `<div class="two"><button class="btn alt" id="ag">Tentar outra vez</button><button class="btn" id="nx">Seguinte</button></div>`;
     $('#ag').onclick = () => { hush(); doTurn(it); };
     $('#nx').onclick = () => { it.got = pMain.querySelectorAll('.goals input:checked').length; mark(); next(); };
@@ -276,6 +368,7 @@ function doTalk(it) {
     const m = wire('p-' + p.id, b), v = pMain.querySelector('[data-au=v]');
     pFoot.innerHTML = `<div class="two"><button class="btn alt" id="ag">Falar outra vez</button><button class="btn" id="nx">Concluir</button></div>`;
     if (v) { const c = v.cloneNode(true); c.style.width = '100%'; c.style.marginTop = '12px'; pMain.querySelector('.goals').before(c); c.onclick = () => c.classList.contains('on') ? hush() : press(c, () => playBlob(b)); }
+    heardBox(b, null, null, pMain.querySelector('.goals'));
     $('#ag').onclick = () => { hush(); doTalk(it); };
     $('#nx').onclick = () => { const o = S.pit[p.id] || { n: 0 }; if (sec) { o.n++; o.last = day(); S.pit[p.id] = o; mark(); } close(); };
   }, { label: 'Começar a apresentação', tick: s => { const e = $('#ck'), l = p.s - s; if (e) { e.textContent = l < 0 ? '+' + mmss(-l) : mmss(l); e.classList.toggle('over', l < 0); } } });
@@ -376,10 +469,17 @@ const V = {
     const sw = (k, t, d) => `<label class="set"><span><b>${t}</b><span class="soft sm">${d}</span></span><input type="checkbox" class="sw" id="s-${k}" ${S.set[k] ? 'checked' : ''}></label>`;
     view.innerHTML = top1('Opções', 'hoje') + `<section class="sec">${sw('mic', 'Gravar a minha voz', 'Para te ouvires e comparares com o modelo. As gravações não saem do aparelho e apagam-se quando fechas o treino.')}${sw('auto', 'Tocar o modelo automaticamente', 'Logo depois de responderes.')}${sw('text', 'Mostrar o texto das perguntas', 'Nas simulações. Sem texto treinas também o ouvido.')}
     <label class="set"><span><b>Novos por dia</b><span class="soft sm">Frases e termos</span></span><select id="s-fresh">${[4, 6, 10, 16].map(n => `<option ${n === S.set.fresh ? 'selected' : ''}>${n}</option>`).join('')}</select></label></section>
+    ${asrCan ? `<section class="sec"><h2>Ver se te percebem</h2>${sw('asr', 'Escrever o que a app percebeu', `Em teste. Transcreve a tua gravação neste aparelho, sem a enviar. Descarrega ${ASR_MB} MB, uma só vez; ao desligar, apaga-os.`)}<p class="soft" id="asrT"></p></section>` : ''}
     <section class="sec"><h2>Usar sem internet</h2><p class="soft" id="offT">O áudio ocupa ${(AU.size / 1e6).toFixed(0)} MB. Cada parte fica guardada quando a usas pela primeira vez.</p><div class="note" style="padding:0;background:none"><button class="btn alt" id="off" style="width:100%;background:var(--fill)">Guardar todo o áudio agora</button></div></section>
     <section class="sec"><h2>Privacidade</h2><p class="soft">Sem conta e sem recolha de dados. O progresso fica só neste aparelho. A voz do modelo é sintética.</p><button class="lnk" id="zero">Apagar o meu progresso</button></section>`;
     ['mic', 'auto', 'text'].forEach(k => $('#s-' + k).onchange = e => { S.set[k] = e.target.checked; if (k === 'mic') micBad = ''; save(); });
     $('#s-fresh').onchange = e => { S.set.fresh = +e.target.value; save(); };
+    if ($('#s-asr')) $('#s-asr').onchange = async e => {
+      S.set.asr = e.target.checked; S.set.asrNo = !S.set.asr; asrFell = false; save(); const t = $('#asrT');
+      if (!S.set.asr) { asrStop(); t.textContent = ''; if (window.caches) caches.delete('ingles-modelo').catch(() => {}); return; }
+      onLoad = p => { t.textContent = `A descarregar, ${Math.round(p * 100)} %…`; };
+      try { await asrLoad(); t.textContent = 'Pronto a usar, também sem internet.'; } catch (x) { if (S.set.asr) t.textContent = 'Não consegui descarregar. Verifica a ligação e volta a ligar a opção.'; }
+    };
     const cnt = async () => { try { const c = await caches.open(ACACHE); let n = 0; for (const f of AU.files) if (await c.match('audio/' + f)) n++; return n; } catch { return -1; } };
     const show = async () => { const n = await cnt(), b = $('#off'); if (!b) return; if (n < 0) { b.hidden = true; $('#offT').textContent = 'Este browser não permite guardar o áudio aqui.'; } else if (n === AU.files.length) { b.hidden = true; $('#offT').textContent = 'Todo o áudio está guardado neste aparelho.'; } };
     show();
@@ -423,7 +523,7 @@ addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('button,input,a'))) { const b = $('#mic') || $('#nx') || $('#fim'); if (b) { e.preventDefault(); b.click(); } }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hush(); if (rec && $('#mic')) $('#mic').click(); }
+  if (document.hidden) { if (!P) asrStop(); hush(); if (rec && $('#mic')) $('#mic').click(); }
   else if (P) lock(); else if (!location.hash || location.hash === '#hoje') render(true);
 });
 render();

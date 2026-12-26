@@ -95,6 +95,10 @@ input[type=search]{width:100%;height:48px;border-radius:12px;border:2px solid va
 .rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rate .btn{flex-direction:column;gap:0;min-height:62px;font-size:16px;padding:8px 4px;line-height:1.2}.rate small{font-weight:500;font-size:13px;opacity:.85}
 .opts{display:grid;gap:10px;margin-top:22px}.opts button{min-height:54px;border:2px solid var(--line);border-radius:12px;padding:12px 16px;font-size:18px;font-weight:600;line-height:1.3}
 .opts .ok{border-color:var(--ok);color:var(--ok)}.opts .no{border-color:var(--redt);color:var(--redt)}
+.heard{border-top:4px solid var(--ink);margin-top:26px;padding-top:12px}.heard p{margin-top:6px}.heard .two{margin-top:12px}
+.heard .said{font-size:19px;line-height:1.5}.heard .v{font-weight:650;font-size:17px}.heard .v.ok{color:var(--ok)}
+.heard .x{color:var(--redt);font-weight:700;text-decoration:underline wavy;text-decoration-thickness:2px;text-underline-offset:5px}.heard .q{text-decoration:underline dashed;text-decoration-color:var(--soft);text-underline-offset:5px}
+.chips .hit{display:inline-flex;align-items:center;gap:6px}.chips .hit svg{width:18px;height:18px;color:var(--ok)}
 .clock{font-size:clamp(84px,28vw,150px);line-height:.9;font-weight:800;font-stretch:112%;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:6px 0 14px}.clock.over{color:var(--redt)}
 .warn{font-size:15px;color:var(--soft);margin-bottom:10px}
 
