@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>English at Work</title>
+<meta name="claude:search" content="App para treinar inglês falado em contexto profissional, com explicações em português de Portugal. Simula reuniões, demonstrações e apresentações: a pessoa ouve, responde em voz alta, grava-se e compara com um modelo. Inclui frases por momento, vocabulário de consultoria, ERP e finanças, gramática e revisão espaçada. Ecrã branco e preto com vermelho vivo, pensado para telemóvel.">
+<meta name="description" content="Treinar inglês falado para reuniões, apresentações e demonstrações.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="English">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main id="view" tabindex="-1"></main>
+  <nav id="tabs" aria-label="Secções">
+    <a href="#hoje"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Hoje</a>
+    <a href="#falar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar</a>
+    <a href="#frases"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Frases</a>
+    <a href="#termos"><svg viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6"/></svg>Termos</a>
+    <a href="#gramatica"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7M16 16l2 2 4-5"/></svg>Gramática</a>
+  </nav>
+</div>
+<section id="player" hidden role="dialog" aria-modal="true" aria-label="Treino">
+  <header><button id="pClose" class="ic" aria-label="Sair do treino"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="pBar"><i></i></div><span id="pNum"></span></header>
+  <div id="pMain" aria-live="polite"></div>
+  <footer id="pFoot"></footer>
+</section>
+<script src="content.js"></script>
+<script src="vocab.js"></script>
+<script src="audio/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

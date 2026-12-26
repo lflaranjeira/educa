@@ -1,6 +1,6 @@
 # Educa
 
-Apps web, simples e gratuitas, para ajudar as crianças a aprender em português de Portugal. Funcionam no browser, instalam-se no tablet como uma app normal e continuam a funcionar sem internet.
+Apps web, simples e gratuitas, para aprender, com explicações em português de Portugal: duas para crianças do 1.º ano e uma de inglês para adultos. Funcionam no browser, instalam-se no tablet como uma app normal e continuam a funcionar sem internet.
 
 **Abrir:** https://lflaranjeira.github.io/educa/
 
@@ -8,6 +8,7 @@ Apps web, simples e gratuitas, para ajudar as crianças a aprender em português
 |---|---|---|
 | Aprender a ler | Primeiras leituras: letras, sílabas, palavras, frases e histórias | https://lflaranjeira.github.io/educa/aprender-a-ler/ |
 | Aprender a contar | Matemática do 1.º ano: números, contas, lógica e labirintos | https://lflaranjeira.github.io/educa/aprender-a-contar/ |
+| English at Work | Inglês falado para adultos (B1–B2): reuniões, apresentações e demonstrações | https://lflaranjeira.github.io/educa/english-at-work/ |
 
 ## Aprender a ler
 
@@ -82,6 +83,22 @@ Jogos de matemática do 1.º ano, a partir das [Aprendizagens Essenciais](https:
 
 Cada 5 estrelas dão um cromo novo: são 60 criaturas originais, em 20 famílias com três formas. Se a app «Aprender a ler» for usada no mesmo browser, as contas por extenso podem usar só números escritos com as letras que a criança já conhece.
 
+## English at Work
+
+Inglês profissional para adultos com nível intermédio, centrado na fala e pensado primeiro para o telemóvel. A pessoa responde em voz alta, grava-se se quiser e só depois vê e ouve um modelo.
+
+| Secção | O que se faz |
+|---|---|
+| Hoje | Treino diário: itens novos, itens a rever e um tema de gramática. |
+| Falar | 10 simulações por turnos e 6 apresentações com tempo. |
+| Frases | 96 frases para 8 momentos, de abrir a reunião a lidar com uma falha em direto. |
+| Termos | 176 termos de consultoria informática, ERP e finanças, números, *phrasal verbs* e falsos amigos. |
+| Gramática | 10 temas, com os erros típicos de quem fala português. |
+
+O que não saiu bem volta mais cedo; o que saiu bem volta passados 1, 3, 7, 14 e 30 dias. As gravações ficam só na memória e desaparecem ao fechar o treino. Se o microfone falhar, o treino continua sem gravar.
+
+O áudio é sintético, gerado com o modelo [Kokoro-82M](https://github.com/hexgrad/kokoro) (licença Apache 2.0). Está em poucos ficheiros MP3 na pasta `audio/`, e o `audio/index.js` diz onde começa cada som. Ao mudar um texto em inglês, é preciso voltar a gerar o áudio.
+
 ## Instalar num tablet ou telemóvel
 
 - **iPad / iPhone:** abrir o endereço da app no Safari e tocar em Partilhar › «Adicionar ao ecrã principal».
@@ -98,6 +115,7 @@ O projeto é HTML, CSS e JavaScript simples: sem dependências, sem frameworks e
 ├── index.html            Página inicial do Educa, com a lista de apps
 ├── .nojekyll             Diz ao GitHub Pages para servir os ficheiros sem processar
 ├── aprender-a-contar/    Mesma estrutura, com os seus ícones, fontes e sw.js
+├── english-at-work/      Código e conteúdos em ficheiros separados (app.js, content.js, vocab.js, style.css) e audio/
 └── aprender-a-ler/
     ├── index.html        A app inteira (HTML, CSS, JS, conteúdos e sons)
     ├── sw.js             Service worker: guarda a app para funcionar sem internet
@@ -135,4 +153,4 @@ Settings › Pages › Build and deployment: Source «Deploy from a branch», Br
 
 ## Licença
 
-O código está sob a licença [GNU GPL v3](LICENSE). As fontes Andika, Fredoka e Playwrite PT são distribuídas sob a SIL Open Font License 1.1.
+O código está sob a licença [GNU GPL v3](LICENSE). As fontes Andika, Archivo, Fredoka e Playwrite PT são distribuídas sob a SIL Open Font License 1.1.
