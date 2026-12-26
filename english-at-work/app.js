@@ -57,7 +57,12 @@ async function pack(n) {
   let r = null, c = null;
   try { c = await caches.open(ACACHE); r = await c.match(u); } catch { /* sem cache: usa a rede */ }
   if (!r) { r = await fetch(u); if (!r.ok) throw Error('audio'); if (c) c.put(u, r.clone()).catch(() => {}); }
-  return packs[n] = await r.arrayBuffer();
+  let b = await r.arrayBuffer(); const h = new Uint8Array(b, 0, 10);
+  // O ficheiro pode trazer uma etiqueta ID3 no início (credenciais de conteúdo). Os inícios em AU contam a partir do som, depois dela.
+  if (h[0] === 0x49 && h[1] === 0x44 && h[2] === 0x33) b = b.slice(10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9]) + (h[5] & 16 ? 10 : 0));
+  // Se o tamanho não bater certo com o índice, as frases sairiam trocadas: mais vale dizer que falhou
+  if (b.byteLength !== Math.max(...Object.values(AU.clips).filter(c => c[0] === n).map(c => c[1] + c[2]))) { if (c) c.delete(u).catch(() => {}); throw Error('audio'); }
+  return packs[n] = b;
 }
 function session(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch { /* só existe no Safari */ } }
 addEventListener('click', () => {
@@ -68,9 +73,8 @@ addEventListener('click', () => {
 }, true);
 function hush() { playNo++; if (settle) settle(false); settle = null; au.ontimeupdate = null; au.pause(); document.querySelectorAll('.on[data-au]').forEach(b => b.classList.remove('on')); }
 // Devolve true se tocou até ao fim, false se foi interrompido
-// Em alguns telemóveis, sobretudo Android, o som sai com atraso: quando o clipe acaba, o último pedaço ainda está por ouvir,
-// perde-se e aparece no início do som seguinte. Por isso cada som leva silêncio no fim, e é o silêncio que se perde.
-const TAIL = 1, SIL = (() => {
+// Um pouco de silêncio no fim de cada som, para a última sílaba não se perder em auscultadores com atraso (Bluetooth)
+const TAIL = .4, SIL = (() => {
   // Uma trama MP3 de silêncio (24 kHz, mono, 40 kbit/s, 24 ms), igual às dos clipes
   const f = new Uint8Array(120).fill(0x55); f.set([0xff, 0xf3, 0x54, 0xc4, 0x94, 0, 0, 3, 0x48, 0, 0, 0, 0]); 
   const n = Math.ceil(TAIL / .024), o = new Uint8Array(120 * n); for (let i = 0; i < n; i++) o.set(f, i * 120); return o;
@@ -81,7 +85,7 @@ async function mineWav(b) {
   if (wavs.has(b)) return wavs.get(b);
   let out = b;
   try {
-    const a = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await b.arrayBuffer()), x = a.getChannelData(0), n = x.length + 24000 * TAIL, v = new DataView(new ArrayBuffer(44 + n * 2));
+    const a = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await b.arrayBuffer()), x = a.getChannelData(0), n = x.length + Math.round(24000 * TAIL), v = new DataView(new ArrayBuffer(44 + n * 2));
     const tx = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
     tx(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); tx(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 24000, true); v.setUint32(28, 48000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tx(36, 'data'); v.setUint32(40, n * 2, true);
     for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
